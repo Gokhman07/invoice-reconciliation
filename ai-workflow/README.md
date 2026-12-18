@@ -4,7 +4,9 @@
 
 OpenAI Codex (GPT-6) implemented this repository. The host build, exact model snapshot and private runtime settings are unavailable for export. The older local prototype was inspected, then left in the original workspace. Its tool settings and claims are outside this implementation.
 
-The application uses the OpenAI Python SDK 2.8.1 with Responses, image input at high detail and strict JSON Schema for both operations. The configurable default is `gpt-4.1-mini`. Use the model approved by the hiring team. No temperature or token limit override. The SDK receives a 35-second timeout per attempt and zero SDK retries. The gateway attempts transient failures up to three times with one and two second backoffs. Requests set `store=False`. See the [model page](https://developers.openai.com/api/docs/models/gpt-4.1-mini/) and [Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs/).
+The submitted provider is [Gemini 3.1 Flash-Lite](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite) via the [generateContent REST API](https://ai.google.dev/api/generate-content). The adapter in `src/gemini.py` sends inline image bytes or verified facts with a JSON schema via HTTPX, using a 45-second timeout and up to three attempts. For short rate limits it honors the server delay. Successful results are replayable from `data/replay/`.
+
+The alternative OpenAI adapter uses the OpenAI Python SDK 2.8.1 with Responses, image input at high detail and strict JSON Schema for both operations. The configurable default is `gpt-4.1-mini`. Use the model approved by the hiring team. No temperature or token limit override. The SDK receives a 35-second timeout per attempt and zero SDK retries. The gateway attempts transient failures up to three times with one and two second backoffs. Requests set `store=False`. See the [model page](https://developers.openai.com/api/docs/models/gpt-4.1-mini/) and [Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs/).
 
 ## Configuration files
 
@@ -18,7 +20,7 @@ The development request included “Re-evaluate affected duplicate relationships
 
 ## Reproduce or replay
 
-Use Python 3.11 and the [root instructions](../README.md). From the repository root, run `python -m pytest -v` then `python -m scripts.evaluate` for the offline checks. To create real captures, configure an approved key and run `python -m scripts.run_pipeline --mode live`. With those files and the identical model setting, use `python -m scripts.run_pipeline --mode replay` without a key. The live attempt returned insufficient quota. No captures were available during this build. Simulation is the default and has its own readings, labels and database.
+Use Python 3.11 and the [root instructions](../README.md). From the repository root, run `python -m pytest -v` then `python -m scripts.evaluate` for the offline checks. To create real captures, configure an approved key and run `python -m scripts.run_pipeline --mode live`. With those files and the identical model setting, use `python -m scripts.run_pipeline --mode replay` without a key. The default provider is Gemini and the default mode is replay. OpenAI requests encountered exhausted quota. The submitted Gemini run succeeded. Simulation has its own readings, labels and database.
 
 ## Decisions and limitations
 

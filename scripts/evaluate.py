@@ -133,10 +133,9 @@ def run(mode, folder):
                 "",
                 "## Model evaluation",
                 "",
-                "This simulation evaluation uses zero live calls or genuine captures. "
-                "Model accuracy, real note quality and genuine end-to-end performance are unmeasured. "
-                "The passing checks measure deterministic logic and the review workflow using labeled simulation. "
-                "SDK transport tests use isolated mock responses. Run the live batch, then run the replay evaluation for model metrics.",
+                "The [separate Gemini replay evaluation](EVALUATION_REPLAY.md) measures real model results. "
+                "This report isolates the deterministic rules and reviewer workflow. "
+                "The submitted Gemini reading correctly includes PO-5. Only simulation omits that field.",
             ]
         )
     else:
@@ -160,6 +159,28 @@ def run(mode, folder):
                 report.append(f"- Draft fallback for {r['id']} — {r['draft']['error']}")
         if end != n:
             failed_cases.append("end-to-end")
+        report.extend(
+            [
+                "",
+                "## Verified financial totals",
+                "",
+                f"{initial['verified']} invoices contributed {usd(initial['billed'])} billed against "
+                f"{usd(initial['expected'])} expected. Positive differences were {usd(initial['positive'])}, "
+                f"negative differences {usd(initial['negative'])} and net {usd(initial['net'], True)}.",
+                "",
+                "## Replayed drafts",
+                "",
+            ]
+        )
+        for row in rows:
+            if row["draft"] and row["draft"]["source"] == "replay":
+                report.append(f"- **{row['id']}** · {row['draft']['text']}")
+        report.extend(
+            [
+                "",
+                "The [separate simulation](EVALUATION.md) exercises the correction and database restart.",
+            ]
+        )
     report.extend(
         [
             "",

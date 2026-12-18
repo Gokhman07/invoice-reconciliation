@@ -21,9 +21,11 @@
         "../src/model.py",
         "../src/config.py",
         "../src/schemas.py",
-        "../requirements.txt"
+        "../requirements.txt",
+        "../src/gemini.py",
+        "../data/replay/README.md"
       ],
-      "notes": "Vision transcription and evidence-based drafts. Mock transport passed. A live extraction attempt returned insufficient quota."
+      "notes": "Gemini 3.1 Flash-Lite completed extraction and drafting. OpenAI alternative encountered insufficient quota."
     },
     "skills": {
       "status": "used",
@@ -91,6 +93,30 @@
       ]
     },
     {
+      "name": "Gemini Developer API",
+      "category": "application_models_and_parameters",
+      "purpose": "Live image transcription and draft notes with verified evidence",
+      "original_path_or_scope": "../src/gemini.py",
+      "saved_path": "../src/gemini.py",
+      "version_or_commit": "42b81ae, HTTPX 0.29.0",
+      "used_during": "Live batch and offline replay",
+      "status": "used",
+      "parameters": {
+        "api": "generateContent v1beta",
+        "model": "gemini-3.1-flash-lite",
+        "timeout_seconds": 45,
+        "attempt_limit": 3,
+        "responseMimeType": "application/json",
+        "responseJsonSchema": "Pydantic model schema",
+        "temperature": "default"
+      },
+      "restore": "Install requirements and set AI_PROVIDER=gemini and GEMINI_API_KEY in the private .env for new calls.",
+      "replay": "python -m scripts.run_pipeline --mode replay",
+      "redactions": [
+        "Provider responseId and thoughtSignature omitted from shared replay files. API keys excluded."
+      ]
+    },
+    {
       "name": "OpenAI Responses for vision and drafts",
       "category": "application_models_and_parameters",
       "purpose": "Vision transcription and evidence-based drafts. Mock transport passed. A live extraction attempt returned insufficient quota.",
@@ -109,8 +135,8 @@
         "temperature": "default",
         "max_output_tokens": "default"
       },
-      "restore": "Install requirements and configure the root .env. Run python -m scripts.run_pipeline --mode live to record genuine output.",
-      "replay": "python -m scripts.run_pipeline --mode replay",
+      "restore": "Choose AI_PROVIDER=openai, configure the private key and run python -m scripts.run_pipeline --mode live",
+      "replay": "AI_PROVIDER=openai python -m scripts.run_pipeline --mode replay requires separate OpenAI captures.",
       "redactions": []
     },
     {
@@ -164,18 +190,21 @@
       "purpose": "Project writes and local Git. Dependency downloads and loopback binding required sandbox escalation.",
       "original_path_or_scope": "Development session",
       "saved_path": "../.env.example",
-      "version_or_commit": "42de8c0",
+      "version_or_commit": "42b81ae",
       "used_during": "Local configuration and launch",
       "status": "redacted",
       "parameters": {
         "names": [
-          "OPENAI_API_KEY",
+          "AI_PROVIDER",
+          "GEMINI_MODEL",
+          "GEMINI_API_KEY",
           "OPENAI_MODEL",
+          "OPENAI_API_KEY",
           "PROCESSING_MODE"
         ]
       },
-      "restore": "Copy .env.example to .env in the root. Use simulation without a key.",
-      "replay": "Copy .env.example to .env in the root. Use simulation without a key.",
+      "restore": "Copy .env.example to .env. Add a key only for fresh model calls.",
+      "replay": "python -m scripts.run_pipeline --mode replay",
       "redactions": [
         "Host-specific paths and personal configuration omitted. API key excluded."
       ]

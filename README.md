@@ -2,9 +2,9 @@
 
 A local accounts-payable workbench for Alternative B. It helps a reviewer answer three questions. Which purchase order and receipt support this invoice? Does the billed amount agree? What still needs human verification?
 
-**Demo status** · Eight fictional images, two layouts, six orders and six receipts. Simulation, review and persistence work offline. OpenAI extraction and note generation are implemented and tested through a mocked SDK transport. The live batch reached OpenAI, which returned HTTP 429 for exhausted quota. No model outputs were received. Genuine captures and real model evaluation are outstanding.
+**Demo status** · Eight fictional images, two layouts, six orders and six receipts. The default demo replays actual Gemini 3.1 Flash-Lite responses offline. Seven unique images produced seven readings and three discrepancy drafts. All 56 fields across eight documents matched the independent key. This small, repetitive fixture set cannot establish real-world accuracy.
 
-[Evaluation](EVALUATION.md) · [Walkthrough](WALKTHROUGH.md) · [AI usage](LLM_USAGE.md) · [Submission checklist](SUBMISSION_CHECKLIST.md)
+[Gemini results](EVALUATION_REPLAY.md) · [Simulation and correction](EVALUATION.md) · [Walkthrough](WALKTHROUGH.md) · [AI usage](LLM_USAGE.md) · [Submission checklist](SUBMISSION_CHECKLIST.md)
 
 ## Run locally
 
@@ -18,15 +18,18 @@ cp .env.example .env
 streamlit run app.py
 ```
 
-Open [the local dashboard](http://127.0.0.1:8501). The first simulation visit loads the batch automatically. Stop the server with Ctrl+C before switching modes. For later sessions activate the same environment and run `streamlit run app.py`.
+Open [the local dashboard](http://127.0.0.1:8501). The first visit loads Gemini replay automatically. No credentials are needed. Stop the server with Ctrl+C before switching modes. For later sessions activate the same environment and run `streamlit run app.py`.
 
 | Setting | Default | Use |
 |---|---|---|
-| PROCESSING_MODE | simulation | simulation, live or replay |
+| PROCESSING_MODE | replay | replay, simulation or live |
+| AI_PROVIDER | gemini | gemini or openai |
+| GEMINI_MODEL | gemini-3.1-flash-lite | Model used for the included captures |
+| GEMINI_API_KEY | empty | Private Google AI Studio key for new Gemini requests |
 | OPENAI_MODEL | gpt-4.1-mini | Set the hiring team’s approved image and Structured Outputs capable model |
 | OPENAI_API_KEY | empty | Add only to the local environment for new OpenAI requests |
 
-Process environment takes precedence over `.env`. The CLI's explicit mode takes precedence over both. Restart the server after configuration changes. The sample defaults to simulation because the repository contains no live responses.
+Process environment takes precedence over `.env`. The CLI's explicit mode takes precedence over both. Restart the server after configuration changes. Keep the provider, model and prompts unchanged for the included replay. Separate databases isolate the providers. Confirm the hiring team permits the selected model before using confidential inputs.
 
 ### Offline simulation
 
@@ -41,7 +44,7 @@ Simulation uses hand-transcribed mock readings tied to the eight image hashes an
 
 ### Live model calls and recording
 
-In the root `.env`, set `OPENAI_API_KEY` to your approved key and `OPENAI_MODEL` to the agreed model. Keep this file private. Only the fictional images and verified findings are intended for transmission. Live requests may incur charges.
+In the private root `.env`, set `GEMINI_API_KEY` for the default provider. For OpenAI instead, set `AI_PROVIDER=openai`, `OPENAI_API_KEY` and `OPENAI_MODEL`. The earlier OpenAI request returned HTTP 429 for quota. Gemini completed the live run. Keep this file private. Only the fictional images and verified findings are intended for transmission. Live requests may incur charges.
 
 ```bash
 python -m scripts.run_pipeline --mode live
@@ -50,9 +53,9 @@ PROCESSING_MODE=live streamlit run app.py
 
 After an explicit insufficient-quota error, the batch skips further network requests. Cached responses remain usable. Once API access is restored, retry the batch.
 
-The batch writes successful raw SDK responses, validated values and metadata to `data/replay/extraction/` and `data/replay/discrepancy/`. Identical image bytes can share one recording, while the ledger retains both document IDs. Repeating the batch reuses valid captures. Review any errors and use **Retry failed invoices** or `python -m scripts.run_pipeline --mode live --retry-failed`. For rejected drafts use **Regenerate Draft Note** in live mode to request another version. A full run retries failed drafts. Previous accepted versions are archived.
+The batch writes successful provider responses, validated values and metadata to `data/replay/extraction/` and `data/replay/discrepancy/`. Identical image bytes can share one recording, while the ledger retains both document IDs. Repeating the batch reuses valid captures. Review any errors and use **Retry failed invoices** or `python -m scripts.run_pipeline --mode live --retry-failed`. For rejected drafts use **Regenerate Draft Note** in live mode to request another version. A full run retries failed drafts. Previous accepted versions are archived.
 
-The separate paid smoke test `python -m scripts.live_check` sends only the wrong-price image and its findings, then verifies replay in a temporary directory. It bypasses the shared cache and discards its temporary captures. Use the full live command above for submission files.
+The separate paid smoke test `python -m scripts.live_check` sends only the wrong-price image and its findings, then verifies replay in a temporary directory. It bypasses the shared cache and discards its temporary captures. The regular live command will reuse the included matching responses. To record a completely fresh batch, use a separate working copy with an empty data/replay directory and an approved key.
 
 ### Key-free replay
 
@@ -64,9 +67,9 @@ python -m scripts.evaluate --mode replay
 PROCESSING_MODE=replay streamlit run app.py
 ```
 
-Replay checks the input SHA-256, operation, model, prompt digest, schema digest, API configuration, note evidence and response checksum. It revalidates the raw response. A missing or corrupt reading fails visibly. Missing or rejected notes fall back to a labeled deterministic draft. The CLI exits nonzero on processing or note errors. Replay evaluation writes `EVALUATION_REPLAY.md` separately. A zero-capture run is expected to fail. Checksums detect accidental changes, not malicious tampering.
+Replay checks the input SHA-256, operation, model, prompt digest, schema digest, API configuration, note evidence and response checksum. It revalidates the raw response. A missing or corrupt reading fails visibly. Missing or rejected notes fall back to a labeled deterministic draft. The CLI exits nonzero on processing or note errors. Replay evaluation writes `EVALUATION_REPLAY.md` separately. Checksums detect accidental changes. They do not authenticate the origin of a file.
 
-Before submission, inspect the saved responses for sensitive information, review the notes against the images, rerun replay and include the genuine files and report in Git. Never copy the local database, key or mock transport outputs into the replay folder.
+The [shared recordings](data/replay/README.md) omit provider response IDs and opaque continuation signatures. The original text was verified against the private live audit. The three draft notes were checked for source IDs, quantities, amounts and appropriate follow-up requests. Never copy the local database, key or mock transport outputs into the replay folder.
 
 ## Review workflow
 
@@ -81,7 +84,7 @@ Before submission, inspect the saved responses for sensitive information, review
 flowchart LR
   I[PNG or JPEG] --> P[Pillow and SHA-256]
   P --> G{Mode}
-  G -->|Live| V[OpenAI vision]
+  G -->|Live| V[Gemini or OpenAI vision]
   G -->|Replay| C[Validated capture]
   G -->|Simulation| S[Labeled fixture]
   V --> X[Pydantic v2]
@@ -100,7 +103,7 @@ flowchart LR
 |---|---|
 | `app.py`, `ui/`, `.streamlit/` | Four views, local server settings and styles |
 | `src/config.py`, `src/schemas.py` | python-dotenv, typed fields and exact currency input |
-| `src/model.py`, `prompts/` | SDK requests, validation, bounded retries, cache and draft checks |
+| `src/model.py`, `src/gemini.py`, `prompts/` | Provider requests, validation, bounded retries, cache and draft checks |
 | `src/reconciliation.py` | Pure matching, discrepancy rules and verified totals |
 | `src/processing.py`, `src/database.py` | Transactions, image blobs, current state and event snapshots |
 | `tasks/invoices/`, `skills/` | Original materials and fixture instructions |
@@ -132,8 +135,8 @@ The original cases are clean, incorrect unit price, duplicate and missing PO. Ad
 
 ## Verification and limits
 
-The offline suite passed 37 tests. The [simulation report](EVALUATION.md) records 8/8 outcomes and a separate pre-correction check. Potential overcharges total **$32.50**. A $20.00 price difference and a $12.50 quantity difference account for the total. Two documents disagree with deliveries. Check the receipt even when the invoice total agrees.
+The offline suite passed 41 tests including genuine key-free replay. The [simulation report](EVALUATION.md) records 8/8 outcomes and a separate pre-correction check. Potential overcharges total **$32.50**. A $20.00 price difference and a $12.50 quantity difference account for the total. Two documents disagree with deliveries. Check the receipt even when the invoice total agrees.
 
-This is a single-reviewer local demonstration with one line per document, trusted local purchase tables, a fixed manifest and no PDF support. Confirm model access, AI extraction accuracy and genuine note replay before submission. Future work would add a larger independently annotated sample, stronger semantic draft checks and concurrency controls for shared review. Authentication, external accounting and payment execution are outside scope.
+This is a single-reviewer local demonstration with one line per document, trusted local purchase tables, a fixed manifest and no PDF support. The supplied replay demonstrates Gemini performance on the provided fictional cases. The separate simulation is used for the intentionally missed PO. Future work would add a larger independently annotated sample, stronger semantic draft checks and concurrency controls for shared review. Authentication, external accounting and payment execution are outside scope.
 
-**Time spent** · About one hour of elapsed implementation and verification time in this session, including roughly 20 minutes through the fixture and reference snapshot. The supplied examples needed less than the 30–60 minute preparation allowance. Earlier work on the separate prototype is unknown and excluded. The eight-hour budget was not exhausted.
+**Time spent** · About 1 hour 10 minutes of active implementation and verification time in this session, including roughly 20 minutes through the fixture and reference snapshot. The supplied examples needed less than the 30–60 minute preparation allowance. Earlier work on the separate prototype is unknown and excluded. The eight-hour budget was not exhausted.
