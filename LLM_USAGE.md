@@ -1,0 +1,23 @@
+# AI use and verification
+
+OpenAI Codex (GPT-6, exact deployment version unavailable) wrote the Python modules, Streamlit interface, prompts, scripts, fixtures, tests and documentation for this repository. The supplied rules, renderer and original four documents are unchanged. The implementation uses no subagents. Codex inspected the existing prototype and original templates, ran the tests, compared the calculations and viewed the dashboard in Chrome.
+
+## Representative task
+
+> Never use structured ground-truth invoice records as a substitute for AI image extraction.
+
+The development workflow separated the renderer and reference scorer from the runtime. In live mode Pillow checks the source format, then the SDK sends the image. The prompt says “Never infer an ID from another field.” Python validates the seven fields and matches references. A separate request asks the model to “Use every supplied numeric field exactly once, including repeated quantities and prices.” This makes it possible to reject a draft with a different reference, amount or count. The check cannot verify every semantic relationship. Every draft needs review.
+
+The application uses a configurable OpenAI model with image and schema support. A single adapter shares cache, failure and provenance handling. The [workflow manifest](ai-workflow/manifest.json) records exact request settings. API credentials were unavailable. Local tests passed synthetic HTTP responses through the actual SDK. The screenshot review and simulation test demonstrate UI and business logic only.
+
+## What changed after checking
+
+The first reprocessing test in `tests/test_rules.py` failed. The initial batch lacked a `refresh_error` field, while an identical second batch added it with a null value. This changed a record that should have stayed stable. I initialized it on first ingestion and kept individual attempts in the event log. The original equality assertion now passes, including a second batch and duplicate exclusion. Compare commits `2f057e7` and `4d76d7b`.
+
+Chrome also exposed a chart failure. A navigation helper named `go` shadowed the Plotly import. The helper now has a distinct alias and the Streamlit test checks that all three plots render. The same test submits a PO correction and reopens the application with the same database. Reproduce both checks with the following command.
+
+```bash
+python -m pytest -v tests/test_rules.py::test_duplicate_and_reprocessing tests/test_dashboard.py
+```
+
+The [evaluation](EVALUATION.md) reports simulation separately. Live extraction quality, wording quality and replay of actual supplier-image model calls remain unmeasured.

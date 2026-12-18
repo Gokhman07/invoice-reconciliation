@@ -1,0 +1,186 @@
+{
+  "template": false,
+  "categories": {
+    "development_tools_and_models": {
+      "status": "used",
+      "files": [
+        "../LLM_USAGE.md",
+        "installed.txt",
+        "../requirements.txt"
+      ],
+      "notes": "Generate code, fixtures, tests and documentation with human-readable verification records."
+    },
+    "plugins_and_extensions": {
+      "status": "not-used",
+      "files": [],
+      "notes": "No project-specific extensions were configured."
+    },
+    "application_models_and_parameters": {
+      "status": "used",
+      "files": [
+        "../src/model.py",
+        "../src/config.py",
+        "../src/schemas.py",
+        "../requirements.txt"
+      ],
+      "notes": "Vision transcription and evidence-based drafts. Exercised with mock HTTP transport only."
+    },
+    "skills": {
+      "status": "used",
+      "files": [
+        "../skills/generate-assignment-data/SKILL.md",
+        "../scripts/generate_data.py"
+      ],
+      "notes": "Preserve identifiers, use two layouts, verify data independently."
+    },
+    "agent_instructions_and_subagents": {
+      "status": "not-used",
+      "files": [],
+      "notes": "No custom agent definitions, AGENTS files or subagents."
+    },
+    "hooks_and_scripts": {
+      "status": "not-used",
+      "files": [],
+      "notes": "No hooks. Scripts in scripts/ are invoked explicitly."
+    },
+    "prompts_and_rules": {
+      "status": "used",
+      "files": [
+        "../prompts/extraction.txt",
+        "../prompts/discrepancy.txt",
+        "../tasks/invoices/domain.md",
+        "../LLM_USAGE.md"
+      ],
+      "notes": "Bound model inputs and keep matching decisions in Python."
+    },
+    "tool_and_mcp_settings": {
+      "status": "default",
+      "files": [
+        "README.md",
+        "../.streamlit/config.toml"
+      ],
+      "notes": "Local tests, official API documentation and Chrome visual check. No custom MCP server."
+    },
+    "permissions_and_environment_names": {
+      "status": "redacted",
+      "files": [
+        "../.env.example",
+        ".env.example",
+        "../.gitignore"
+      ],
+      "notes": "Project writes and local Git. Dependency downloads and loopback binding required sandbox escalation."
+    }
+  },
+  "configuration_records": [
+    {
+      "name": "OpenAI Codex / GPT-6",
+      "category": "development_tools_and_models",
+      "purpose": "Generate code, fixtures, tests and documentation with human-readable verification records.",
+      "original_path_or_scope": "Development session",
+      "saved_path": "../LLM_USAGE.md",
+      "version_or_commit": "GPT-6, exact snapshot and host version not-exportable. Python 3.11.9 and Ruff 0.14.5",
+      "used_during": "Development and QA",
+      "status": "used",
+      "parameters": {
+        "host_settings": "default"
+      },
+      "restore": "Install requirements, inspect the workflow example and run python -m pytest -v.",
+      "replay": "Install requirements, inspect the workflow example and run python -m pytest -v.",
+      "redactions": [
+        "Private runtime details not-exportable"
+      ]
+    },
+    {
+      "name": "OpenAI Responses for vision and drafts",
+      "category": "application_models_and_parameters",
+      "purpose": "Vision transcription and evidence-based drafts. Exercised with mock HTTP transport only.",
+      "original_path_or_scope": "../src/model.py",
+      "saved_path": "../src/model.py",
+      "version_or_commit": "openai 2.8.1, c78d41c",
+      "used_during": "Implementation and mock integration tests",
+      "status": "used",
+      "parameters": {
+        "model": "OPENAI_MODEL (default gpt-4.1-mini)",
+        "detail": "high",
+        "format": "strict json_schema",
+        "store": false,
+        "timeout_seconds": 35,
+        "attempt_limit": 3,
+        "temperature": "default",
+        "max_output_tokens": "default"
+      },
+      "restore": "Install requirements and configure the root .env. Run python -m scripts.run_pipeline --mode live to record genuine output.",
+      "replay": "python -m scripts.run_pipeline --mode replay",
+      "redactions": []
+    },
+    {
+      "name": "generate-assignment-data",
+      "category": "skills",
+      "purpose": "Preserve identifiers, use two layouts, verify data independently.",
+      "original_path_or_scope": "../skills/generate-assignment-data/SKILL.md",
+      "saved_path": "../skills/generate-assignment-data/SKILL.md",
+      "version_or_commit": "pack 2026-10-02, c847e07",
+      "used_during": "Fixture preparation",
+      "status": "used",
+      "parameters": {},
+      "restore": "Read the skill, then run python -m scripts.generate_data.",
+      "replay": "Read the skill, then run python -m scripts.generate_data.",
+      "redactions": []
+    },
+    {
+      "name": "Image and discrepancy prompts",
+      "category": "prompts_and_rules",
+      "purpose": "Bound model inputs and keep matching decisions in Python.",
+      "original_path_or_scope": "../prompts/extraction.txt",
+      "saved_path": "../prompts/extraction.txt",
+      "version_or_commit": "42de8c0, c78d41c",
+      "used_during": "Development and SDK tests",
+      "status": "used",
+      "parameters": {},
+      "restore": "Keep files in place and rerun the pipeline after prompt changes.",
+      "replay": "python -m scripts.run_pipeline --mode replay",
+      "redactions": []
+    },
+    {
+      "name": "Built-in shell, web reference lookup and computer use",
+      "category": "tool_and_mcp_settings",
+      "purpose": "Local tests, official API documentation and Chrome visual check. No custom MCP server.",
+      "original_path_or_scope": "Development session",
+      "saved_path": "README.md",
+      "version_or_commit": "Host version not-exportable, Streamlit 1.51.0",
+      "used_during": "Build and verification",
+      "status": "default",
+      "parameters": {
+        "server.address": "127.0.0.1",
+        "analytics": false
+      },
+      "restore": "Run streamlit run app.py and inspect the local address. See tests/test_dashboard.py.",
+      "replay": "Run streamlit run app.py and inspect the local address. See tests/test_dashboard.py.",
+      "redactions": []
+    },
+    {
+      "name": "Local environment",
+      "category": "permissions_and_environment_names",
+      "purpose": "Project writes and local Git. Dependency downloads and loopback binding required sandbox escalation.",
+      "original_path_or_scope": "Development session",
+      "saved_path": "../.env.example",
+      "version_or_commit": "42de8c0",
+      "used_during": "Local configuration and launch",
+      "status": "redacted",
+      "parameters": {
+        "names": [
+          "OPENAI_API_KEY",
+          "OPENAI_MODEL",
+          "PROCESSING_MODE"
+        ]
+      },
+      "restore": "Copy .env.example to .env in the root. Use simulation without a key.",
+      "replay": "Copy .env.example to .env in the root. Use simulation without a key.",
+      "redactions": [
+        "Host-specific paths and personal configuration omitted. No API key was available."
+      ]
+    }
+  ],
+  "replay_command": "python -m scripts.run_pipeline --mode replay",
+  "workflow_example_path": "README.md"
+}
