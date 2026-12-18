@@ -2,7 +2,7 @@
 
 ## Tools and models
 
-OpenAI Codex (GPT-6) implemented this repository. The host build, exact model snapshot and private runtime settings are unavailable for export. The older local prototype was inspected, then left in the original workspace. Its tool settings and claims are outside this implementation.
+OpenAI Codex implemented this repository. The developer identified GPT-6.3 Astra (`gpt-6.3-astra`) as the model selected for this session. The host build, internal model snapshot and private runtime settings are unavailable for export. The older local prototype was inspected, then left in the original workspace. Its tool settings and claims are outside this implementation.
 
 The submitted provider is [Gemini 3.1 Flash-Lite](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite) via the [generateContent REST API](https://ai.google.dev/api/generate-content). The adapter in `src/gemini.py` sends inline image bytes or verified facts with a JSON schema via HTTPX, using a 45-second timeout and up to three attempts. For short rate limits it honors the server delay. Successful results are replayable from `data/replay/`.
 

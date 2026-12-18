@@ -5,10 +5,10 @@ address = "127.0.0.1"
 gatherUsageStats = false
 [theme]
 base = "light"
-primaryColor = "#1658C6"
-backgroundColor = "#F5F7FB"
-secondaryBackgroundColor = "#EBF0F6"
-textColor = "#162944"
+primaryColor = "#076650"
+backgroundColor = "#F5F7F7"
+secondaryBackgroundColor = "#EDF2F0"
+textColor = "#182624"
 font = "sans serif"
 [client]
 toolbarMode = "minimal"

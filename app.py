@@ -3,14 +3,16 @@ import streamlit as st
 from src.config import Settings
 from src.processing import Pipeline
 from ui import overview, review
-from ui.components import sidebar, process, heading
+from ui.components import heading, navigation, process
 
 st.set_page_config(
-    page_title="Invoice Reconciliation & Review", layout="wide", initial_sidebar_state="expanded"
+    page_title="Invoice Reconciliation & Review",
+    layout="wide",
+    page_icon=":material/receipt_long:",
 )
 st.session_state.setdefault("page", "Overview")
 config = Settings.load()
-sidebar()
+navigation(config.mode)
 pipe = Pipeline(config)
 try:
     if message := st.session_state.pop("flash", None):
@@ -22,7 +24,6 @@ try:
         heading(
             "Invoice Reconciliation & Review",
             "Run the first batch to populate this workspace.",
-            config.mode.title(),
         )
         if st.button("Process batch", type="primary"):
             process(pipe)

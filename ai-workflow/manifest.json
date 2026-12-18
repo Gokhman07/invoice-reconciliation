@@ -75,15 +75,16 @@
   },
   "configuration_records": [
     {
-      "name": "OpenAI Codex / GPT-6",
+      "name": "OpenAI Codex / GPT-6.3 Astra",
       "category": "development_tools_and_models",
       "purpose": "Generate code, fixtures, tests and documentation with human-readable verification records.",
       "original_path_or_scope": "Development session",
       "saved_path": "../LLM_USAGE.md",
-      "version_or_commit": "GPT-6, exact snapshot and host version not-exportable. Python 3.11.9 and Ruff 0.14.5",
+      "version_or_commit": "gpt-6.3-astra (developer-reported session selection). Internal snapshot and host version not-exportable. Python 3.11.9 and Ruff 0.14.5",
       "used_during": "Development and QA",
       "status": "used",
       "parameters": {
+        "model": "gpt-6.3-astra",
         "host_settings": "default"
       },
       "restore": "Install requirements, inspect the workflow example and run python -m pytest -v.",

@@ -1,6 +1,6 @@
 # AI use and verification
 
-OpenAI Codex (GPT-6, exact deployment version unavailable) wrote the Python modules, Streamlit interface, prompts, scripts, fixtures, tests and documentation for this repository. The supplied rules, renderer and original four documents are unchanged. The implementation uses no subagents. Codex inspected the existing prototype and original templates, ran the tests, compared the calculations and viewed the dashboard in Chrome.
+OpenAI Codex wrote the Python modules, Streamlit interface, prompts, scripts, fixtures, tests and documentation for this repository. The model selected for this session was GPT-6.3 Astra (`gpt-6.3-astra`). The supplied rules, renderer and original four documents are unchanged. The implementation uses no subagents. Codex inspected the existing prototype and original templates, ran the tests, compared the calculations and viewed the dashboard in Chrome.
 
 ## Representative task
 

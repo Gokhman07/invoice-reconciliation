@@ -135,7 +135,7 @@ The original cases are clean, incorrect unit price, duplicate and missing PO. Ad
 
 ## Verification and limits
 
-The offline suite passed 41 tests including genuine key-free replay. The [simulation report](EVALUATION.md) records 8/8 outcomes and a separate pre-correction check. Potential overcharges total **$32.50**. A $20.00 price difference and a $12.50 quantity difference account for the total. Two documents disagree with deliveries. Check the receipt even when the invoice total agrees.
+The offline suite passed 42 tests including genuine key-free replay. The [simulation report](EVALUATION.md) records 8/8 outcomes and a separate pre-correction check. Potential overcharges total **$32.50**. A $20.00 price difference and a $12.50 quantity difference account for the total. Two documents disagree with deliveries. Check the receipt even when the invoice total agrees.
 
 This is a single-reviewer local demonstration with one line per document, trusted local purchase tables, a fixed manifest and no PDF support. The supplied replay demonstrates Gemini performance on the provided fictional cases. The separate simulation is used for the intentionally missed PO. Future work would add a larger independently annotated sample, stronger semantic draft checks and concurrency controls for shared review. Authentication, external accounting and payment execution are outside scope.
 

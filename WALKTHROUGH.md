@@ -40,7 +40,7 @@ Switch to the simulation tab on port 8502. Explain that Gemini read PO-5 correct
 
 ## 3:35–4:00 · Evidence and limits
 
-“Forty-one automated checks passed. All 56 fields and eight reconciliation outcomes matched the independently prepared key in genuine replay. The duplicate shares its reading, so only seven images were distinct. I also verified the three draft notes against the records. This is a small fictional evaluation. I would next expand the labeled samples with more challenging supplier layouts.”
+“Forty-two automated checks passed. All 56 fields and eight reconciliation outcomes matched the independently prepared key in genuine replay. The duplicate shares its reading, so only seven images were distinct. I also verified the three draft notes against the records. This is a small fictional evaluation. I would next expand the labeled samples with more challenging supplier layouts.”
 
 ## Interview questions
 

@@ -3,7 +3,7 @@ import streamlit as st
 
 from src.reconciliation import STATUSES
 from src.schemas import usd, parse_usd, InvoiceExtraction
-from .components import COLORS, go, heading, process, section
+from .components import COLORS, export_csv, go, heading, invoice_row, process, section
 
 
 def label(r):
@@ -14,31 +14,17 @@ def queue(pipe, rows):
     heading(
         "Review queue",
         "Select a row to inspect its source and review the match.",
-        pipe.cfg.mode.title(),
     )
     a, b, c = st.columns([1.35, 1, 1])
     term = a.text_input("Search", placeholder="Invoice, PO, file or reason").strip().lower()
     status = b.selectbox("Reconciliation status", ["All", *STATUSES])
     supplier = c.selectbox(
-        "Supplier", ["All"] + sorted({r["current"]["supplier_id"] for r in rows if r["current"]})
+        "Supplier",
+        ["All"] + sorted({r["current"]["supplier_id"] for r in rows if r["current"]}),
     )
     visible, table = [], []
     for r in rows:
-        inv = r["current"] or {}
-        line = {
-            "Invoice": inv.get("invoice_number", "—"),
-            "Status": r["status"],
-            "Review": r["review"],
-            "Supplier": inv.get("supplier_id", "—"),
-            "PO": inv.get("po_id") or "—",
-            "Expected": usd(r["expected"]),
-            "Billed": usd(r["billed"]),
-            "Difference": usd(r["difference"], True),
-            "Verified": r["verified"],
-            "Source": r["filename"],
-            "Reasons": ", ".join(r["reasons"]),
-            "Error": r["error"] or r.get("refresh_error") or (r["draft"] or {}).get("error") or "",
-        }
+        line = invoice_row(r)
         if (
             status in ("All", r["status"])
             and supplier in ("All", line["Supplier"])
@@ -47,29 +33,20 @@ def queue(pipe, rows):
             table.append(line)
             visible.append(r)
     df = pd.DataFrame(table)
-    a, b, c = st.columns(3)
-    if a.button("Process batch", icon=":material/sync:", width="stretch", type="primary"):
-        process(pipe)
-    if b.button(
-        "Retry failed invoices",
-        icon=":material/refresh:",
-        width="stretch",
-        disabled=not any(r["status"] == "Processing Failed" for r in rows),
-    ):
-        process(pipe, True)
-    c.download_button(
-        "Export filtered CSV",
-        df.to_csv(index=False).encode("utf-8-sig"),
-        "review.csv",
-        "text/csv",
-        disabled=df.empty,
-        icon=":material/download:",
-        width="stretch",
-    )
+    with st.container(horizontal=True, vertical_alignment="center", key="queue_actions"):
+        section(f"{len(table)} invoice{'s' if len(table) != 1 else ''}")
+        if st.button("Process batch", icon=":material/sync:", type="primary"):
+            process(pipe)
+        if st.button(
+            "Retry failed invoices",
+            icon=":material/refresh:",
+            disabled=not any(r["status"] == "Processing Failed" for r in rows),
+        ):
+            process(pipe, True)
+        export_csv(df, "Export filtered CSV")
     if df.empty:
         st.info("No invoices match these filters.")
         return
-    section(f"{len(table)} invoices", "Scroll across for filenames, reasons and processing errors.")
     selection = st.dataframe(
         df.style.map(
             lambda status: f"color: {COLORS[status]}; background-color: {COLORS[status]}12",
@@ -86,8 +63,10 @@ def queue(pipe, rows):
     for line in table:
         if line["Error"]:
             st.warning(line["Source"] + " · " + line["Error"])
-    chosen = st.selectbox("Open by filename", visible, format_func=label)
-    if st.button("Open invoice", type="primary"):
+    st.caption("Scroll across for filenames, reasons and processing errors.")
+    picker, action = st.columns([4, 1], vertical_alignment="bottom")
+    chosen = picker.selectbox("Open by filename", visible, format_func=label)
+    if action.button("Open invoice", type="primary", width="stretch"):
         go("Invoice details", chosen["id"])
 
 
@@ -102,11 +81,16 @@ def details(pipe, rows):
     options = {r["id"]: label(r) for r in rows}
     if st.session_state.get("selected") not in ids:
         st.session_state.selected = ids[0]
-    doc = st.selectbox("Source document", ids, format_func=options.get, key="selected")
-    r = pipe.store.get(doc)
-    heading(label(r), f"{r['mode'].title()} · {r['review']} · Document ID {doc}", r["status"])
-    if st.button("Return to review queue", icon=":material/arrow_back:"):
+    picker, back = st.columns([4, 1], vertical_alignment="bottom")
+    doc = picker.selectbox("Source document", ids, format_func=options.get, key="selected")
+    if back.button("Return to review queue", icon=":material/arrow_back:", width="stretch"):
         go("Review queue")
+    r = pipe.store.get(doc)
+    heading(
+        label(r),
+        f"{r['mode'].title()} · {r['review']} · Document ID {doc}",
+        r["status"],
+    )
     if r["error"] or r.get("refresh_error"):
         st.error(r["error"] or r["refresh_error"])
     inv = r["current"]
@@ -125,7 +109,8 @@ def details(pipe, rows):
             f"{r['extraction']['source']} · {r['extraction']['model']} · {r['extraction']['time']}"
         )
         with st.expander(
-            "Original extraction and source hash", expanded=bool(inv and inv != r["original"])
+            "Original extraction and source hash",
+            expanded=bool(inv and inv != r["original"]),
         ):
             st.code(r["sha"])
             st.json(r["original"] or {})
@@ -163,7 +148,10 @@ def details(pipe, rows):
                 try:
                     vals.update(unit_cents=parse_usd(unit), total_cents=parse_usd(total))
                     act(
-                        pipe, doc, "Correction", InvoiceExtraction.model_validate(vals).model_dump()
+                        pipe,
+                        doc,
+                        "Correction",
+                        InvoiceExtraction.model_validate(vals).model_dump(),
                     )
                 except ValueError as exc:
                     st.error(str(exc))
@@ -257,9 +245,7 @@ def details(pipe, rows):
 
 
 def audit(pipe, rows):
-    heading(
-        "Processing & audit history", "Newest first · All timestamps in UTC", pipe.cfg.mode.title()
-    )
+    heading("Processing & audit history", "Newest first · All timestamps in UTC")
     description = {
         "live": "Model requests may incur charges. Matching responses are reused.",
         "replay": "Saved model responses. No network calls.",
