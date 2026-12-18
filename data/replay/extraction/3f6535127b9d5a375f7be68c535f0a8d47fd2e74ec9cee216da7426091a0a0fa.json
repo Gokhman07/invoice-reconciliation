@@ -1,0 +1,62 @@
+{
+  "origin": "live",
+  "config": {
+    "model": "gemini-3.1-flash-lite",
+    "kind": "extraction",
+    "sha256": "dddb26ef0a37bbef0ce06bf2b985c7c2e7115fc13e26e6230c33e66fa77e69c6",
+    "prompt": "eea26bad157f7b834dcd4966ce8ea4ee01a0a01f09a282dcc1258282936b08f2",
+    "schema": "5eee68b5bccae83639b37f159db876a03a146af1e3f91a62e3eb4ee8864e7875",
+    "evidence": null,
+    "provider": "gemini",
+    "api": "generateContent-v1beta",
+    "detail": "default"
+  },
+  "time": "2026-12-18T01:04:05.774+00:00",
+  "response": {
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"invoice_number\": \"INV-1\",\n  \"supplier_id\": \"S1\",\n  \"po_id\": \"PO-1\",\n  \"sku\": \"CAB-1\",\n  \"quantity\": 5,\n  \"unit_cents\": 2000,\n  \"total_cents\": 10000\n}"
+            }
+          ],
+          "role": "model"
+        },
+        "finishReason": "STOP",
+        "index": 0
+      }
+    ],
+    "usageMetadata": {
+      "promptTokenCount": 1204,
+      "candidatesTokenCount": 82,
+      "totalTokenCount": 1286,
+      "promptTokensDetails": [
+        {
+          "modality": "TEXT",
+          "tokenCount": 124
+        },
+        {
+          "modality": "IMAGE",
+          "tokenCount": 1080
+        }
+      ],
+      "serviceTier": "standard"
+    },
+    "modelVersion": "gemini-3.1-flash-lite"
+  },
+  "checksum": "e48bac532c25329565877db5a0b23653467ee38df2594dacde803ec1a8b482bb",
+  "validated": {
+    "invoice_number": "INV-1",
+    "supplier_id": "S1",
+    "po_id": "PO-1",
+    "sku": "CAB-1",
+    "quantity": 5,
+    "unit_cents": 2000,
+    "total_cents": 10000
+  },
+  "omitted_metadata": [
+    "responseId",
+    "thoughtSignature"
+  ]
+}

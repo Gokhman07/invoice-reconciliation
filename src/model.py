@@ -13,6 +13,7 @@ from uuid import uuid4
 from PIL import Image
 from pydantic import ValidationError
 
+from . import gemini
 from .config import DATA, ROOT, Settings, read
 from .schemas import Draft, InvoiceExtraction, usd
 
@@ -100,6 +101,16 @@ class Gateway:
         self.quota_blocked = False
 
     def request(self, kind, schema, prompt, content, meta):
+        if self.cfg.provider == "gemini":
+            if self.quota_blocked:
+                meta["source"] = "skipped"
+                raise RuntimeError(
+                    "Skipped after a Gemini access or quota error. Check the first failed request."
+                )
+            try:
+                return gemini.request(self.cfg.model, schema, prompt, content, meta, self.client)
+            finally:
+                self.quota_blocked = meta.get("block_batch", False)
         import openai
 
         if self.quota_blocked:
@@ -151,6 +162,7 @@ class Gateway:
         cfg = self.cfg
         meta = dict(
             mode=cfg.mode,
+            provider=cfg.provider if cfg.mode != "simulation" else "simulation",
             model=cfg.model if cfg.mode != "simulation" else "simulation-v1",
             time=now(),
             source=cfg.mode,
@@ -195,8 +207,9 @@ class Gateway:
                 prompt=digest(prompt.encode()),
                 schema=fingerprint(schema),
                 evidence=evidence,
-                api="responses-v1",
-                detail="high",
+                provider=cfg.provider,
+                api="generateContent-v1beta" if cfg.provider == "gemini" else "responses-v1",
+                detail="default" if cfg.provider == "gemini" else "high",
             )
             key = fingerprint(config)
             meta.update(key=key, config=config)
@@ -220,29 +233,35 @@ class Gateway:
             else:
                 raw = self.request(kind, schema, prompt, content, meta)
             meta["raw"] = raw
-            if raw["status"] != "completed":
-                raise ValueError("Model response incomplete")
-            parts = [
-                part["text"]
-                for message in raw["output"]
-                if message["type"] == "message"
-                for part in message["content"]
-                if part["type"] == "output_text"
-            ]
-            if len(parts) != 1:
-                raise ValueError("Model refused or returned no single answer")
+            if cfg.provider == "gemini":
+                parts = [gemini.output_text(raw)]
+            else:
+                if raw["status"] != "completed":
+                    raise ValueError("Model response incomplete")
+                parts = [
+                    part["text"]
+                    for message in raw["output"]
+                    if message["type"] == "message"
+                    for part in message["content"]
+                    if part["type"] == "output_text"
+                ]
+                if len(parts) != 1:
+                    raise ValueError("Model refused or returned no single answer")
             value = cls.model_validate_json(parts[0]).model_dump()
             if evidence is not None:
                 check_note(value["note"], evidence)
             if not cached:
+                exported = gemini.export_response(raw) if cfg.provider == "gemini" else raw
                 record = dict(
                     origin="live",
                     config=config,
                     time=meta["time"],
-                    response=raw,
-                    checksum=fingerprint(raw),
+                    response=exported,
+                    checksum=fingerprint(exported),
                     validated=value,
                 )
+                if cfg.provider == "gemini":
+                    record["omitted_metadata"] = ["responseId", "thoughtSignature"]
                 path.parent.mkdir(parents=True, exist_ok=True)
                 if path.exists():
                     archive = path.parent / "history"

@@ -21,7 +21,8 @@ def go(page, doc=None):
     st.rerun()
 
 
-def sidebar(mode):
+def sidebar(config):
+    mode = config.mode
     st.html((ROOT / "ui/styles.css").read_text().join(("<style>", "</style>")))
     with st.sidebar:
         st.html("""<div class="brand">
@@ -36,10 +37,12 @@ def sidebar(mode):
             ):
                 go(name)
         help_text = {
-            "live": "OpenAI requests may incur charges. Matching responses are reused.",
-            "replay": "Saved live responses only. No network calls.",
+            "live": "Model requests may incur charges. Matching responses are reused.",
+            "replay": "Saved model responses. No network calls.",
             "simulation": "Fictional readings and local drafts. No AI calls.",
         }
+        if mode != "simulation":
+            help_text[mode] = escape(config.model) + " · " + help_text[mode]
         st.html(
             f'<div class="mode"><i class="dot"></i><b>{mode.title()} mode</b>'
             f"<small>{help_text[mode]}</small><small>Local SQLite · USD</small></div>"

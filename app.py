@@ -10,13 +10,13 @@ st.set_page_config(
 )
 st.session_state.setdefault("page", "Overview")
 config = Settings.load()
-sidebar(config.mode)
+sidebar(config)
 pipe = Pipeline(config)
 try:
     if message := st.session_state.pop("flash", None):
         st.toast(message)
     rows = pipe.store.rows()
-    if not rows and config.mode == "simulation":
+    if not rows and config.mode in ("simulation", "replay"):
         rows = pipe.batch()
     if not rows:
         heading(

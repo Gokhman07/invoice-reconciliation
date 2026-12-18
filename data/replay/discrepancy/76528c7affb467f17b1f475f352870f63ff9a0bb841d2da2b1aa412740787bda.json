@@ -1,0 +1,67 @@
+{
+  "origin": "live",
+  "config": {
+    "model": "gemini-3.1-flash-lite",
+    "kind": "discrepancy",
+    "sha256": "d86cb325753f8356ec623864cc08feae4fc87e42dd4fc6d40cf8472e2739e993",
+    "prompt": "89b9d846dcfcdd1cdd15f50229e4b0ed53df15bf408b1e720490de7476d6670e",
+    "schema": "5376644607e33ee5bd065480edc83b70c9606b7a48f230e9d96e040a7338cc6e",
+    "evidence": {
+      "invoice": "INV-2",
+      "po": "PO-2",
+      "receipt": "RC-2",
+      "ordered": 5,
+      "received": 5,
+      "billed_quantity": 5,
+      "agreed_unit": "$20.00",
+      "billed_unit": "$24.00",
+      "expected": "$100.00",
+      "billed": "$120.00",
+      "difference": "+$20.00",
+      "reasons": [
+        "Unit price mismatch"
+      ]
+    },
+    "provider": "gemini",
+    "api": "generateContent-v1beta",
+    "detail": "default"
+  },
+  "time": "2026-12-18T01:04:14.893+00:00",
+  "response": {
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\"note\": \"INV-2 bills 5 at $24.00 for $120.00. PO-2 specifies 5 at $20.00 for $100.00. RC-2 records 5 received. Difference +$20.00. Please verify the unit price mismatch.\"}"
+            }
+          ],
+          "role": "model"
+        },
+        "finishReason": "STOP",
+        "index": 0
+      }
+    ],
+    "usageMetadata": {
+      "promptTokenCount": 323,
+      "candidatesTokenCount": 73,
+      "totalTokenCount": 396,
+      "promptTokensDetails": [
+        {
+          "modality": "TEXT",
+          "tokenCount": 323
+        }
+      ],
+      "serviceTier": "standard"
+    },
+    "modelVersion": "gemini-3.1-flash-lite"
+  },
+  "checksum": "d498141122e9a55b0a59fc537118a91713b109e626011192c7b626f60cf64dff",
+  "validated": {
+    "note": "INV-2 bills 5 at $24.00 for $120.00. PO-2 specifies 5 at $20.00 for $100.00. RC-2 records 5 received. Difference +$20.00. Please verify the unit price mismatch."
+  },
+  "omitted_metadata": [
+    "responseId",
+    "thoughtSignature"
+  ]
+}

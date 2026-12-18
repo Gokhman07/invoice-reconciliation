@@ -1,0 +1,62 @@
+{
+  "origin": "live",
+  "config": {
+    "model": "gemini-3.1-flash-lite",
+    "kind": "extraction",
+    "sha256": "756f3cae9dccb799f17d84be832a8c1fc85487e75f469ff38ea79dff936d49f5",
+    "prompt": "eea26bad157f7b834dcd4966ce8ea4ee01a0a01f09a282dcc1258282936b08f2",
+    "schema": "5eee68b5bccae83639b37f159db876a03a146af1e3f91a62e3eb4ee8864e7875",
+    "evidence": null,
+    "provider": "gemini",
+    "api": "generateContent-v1beta",
+    "detail": "default"
+  },
+  "time": "2026-12-18T01:04:13.541+00:00",
+  "response": {
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"invoice_number\": \"INV-7\",\n  \"supplier_id\": \"S3\",\n  \"po_id\": \"PO-6\",\n  \"sku\": \"PWR-8\",\n  \"quantity\": 4,\n  \"unit_cents\": 3125,\n  \"total_cents\": 12500\n}"
+            }
+          ],
+          "role": "model"
+        },
+        "finishReason": "STOP",
+        "index": 0
+      }
+    ],
+    "usageMetadata": {
+      "promptTokenCount": 1204,
+      "candidatesTokenCount": 82,
+      "totalTokenCount": 1286,
+      "promptTokensDetails": [
+        {
+          "modality": "TEXT",
+          "tokenCount": 124
+        },
+        {
+          "modality": "IMAGE",
+          "tokenCount": 1080
+        }
+      ],
+      "serviceTier": "standard"
+    },
+    "modelVersion": "gemini-3.1-flash-lite"
+  },
+  "checksum": "19cfedaecf4a6e8529abcc1d0b533f691d718a2aa8ce0d527ba98634b8ab2a5b",
+  "validated": {
+    "invoice_number": "INV-7",
+    "supplier_id": "S3",
+    "po_id": "PO-6",
+    "sku": "PWR-8",
+    "quantity": 4,
+    "unit_cents": 3125,
+    "total_cents": 12500
+  },
+  "omitted_metadata": [
+    "responseId",
+    "thoughtSignature"
+  ]
+}

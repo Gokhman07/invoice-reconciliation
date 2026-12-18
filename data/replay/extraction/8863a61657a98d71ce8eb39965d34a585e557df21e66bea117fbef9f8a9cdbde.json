@@ -1,0 +1,62 @@
+{
+  "origin": "live",
+  "config": {
+    "model": "gemini-3.1-flash-lite",
+    "kind": "extraction",
+    "sha256": "f5989b5c27d2e849e4d9058e8b9074e692e1c54b1d5a4ce9bb8cdd16c6a999ed",
+    "prompt": "eea26bad157f7b834dcd4966ce8ea4ee01a0a01f09a282dcc1258282936b08f2",
+    "schema": "5eee68b5bccae83639b37f159db876a03a146af1e3f91a62e3eb4ee8864e7875",
+    "evidence": null,
+    "provider": "gemini",
+    "api": "generateContent-v1beta",
+    "detail": "default"
+  },
+  "time": "2026-12-18T01:04:12.268+00:00",
+  "response": {
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"invoice_number\": \"INV-6\",\n  \"supplier_id\": \"S3\",\n  \"po_id\": \"PO-5\",\n  \"sku\": \"KIT-3\",\n  \"quantity\": 3,\n  \"unit_cents\": 1999,\n  \"total_cents\": 5997\n}"
+            }
+          ],
+          "role": "model"
+        },
+        "finishReason": "STOP",
+        "index": 0
+      }
+    ],
+    "usageMetadata": {
+      "promptTokenCount": 1204,
+      "candidatesTokenCount": 81,
+      "totalTokenCount": 1285,
+      "promptTokensDetails": [
+        {
+          "modality": "TEXT",
+          "tokenCount": 124
+        },
+        {
+          "modality": "IMAGE",
+          "tokenCount": 1080
+        }
+      ],
+      "serviceTier": "standard"
+    },
+    "modelVersion": "gemini-3.1-flash-lite"
+  },
+  "checksum": "f4c674021e61bdb3e965c00687635aa7ad32d0669c0e7d9d2c2091c0f13e49a5",
+  "validated": {
+    "invoice_number": "INV-6",
+    "supplier_id": "S3",
+    "po_id": "PO-5",
+    "sku": "KIT-3",
+    "quantity": 3,
+    "unit_cents": 1999,
+    "total_cents": 5997
+  },
+  "omitted_metadata": [
+    "responseId",
+    "thoughtSignature"
+  ]
+}

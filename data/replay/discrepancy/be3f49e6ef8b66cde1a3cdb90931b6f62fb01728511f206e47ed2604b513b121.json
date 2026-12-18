@@ -1,0 +1,68 @@
+{
+  "origin": "live",
+  "config": {
+    "model": "gemini-3.1-flash-lite",
+    "kind": "discrepancy",
+    "sha256": "f05c64462d83ba197dda881b85d2037354f1bd9d1850da86ccd33b790a0b505d",
+    "prompt": "89b9d846dcfcdd1cdd15f50229e4b0ed53df15bf408b1e720490de7476d6670e",
+    "schema": "5376644607e33ee5bd065480edc83b70c9606b7a48f230e9d96e040a7338cc6e",
+    "evidence": {
+      "invoice": "INV-4",
+      "po": "PO-3",
+      "receipt": "RC-3",
+      "ordered": 6,
+      "received": 6,
+      "billed_quantity": 7,
+      "agreed_unit": "$12.50",
+      "billed_unit": "$12.50",
+      "expected": "$75.00",
+      "billed": "$87.50",
+      "difference": "+$12.50",
+      "reasons": [
+        "Ordered quantity mismatch",
+        "Received quantity mismatch"
+      ]
+    },
+    "provider": "gemini",
+    "api": "generateContent-v1beta",
+    "detail": "default"
+  },
+  "time": "2026-12-18T01:04:15.784+00:00",
+  "response": {
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"note\": \"INV-4 bills 7 at $12.50 for $87.50. PO-3 specifies 6 at $12.50 for $75.00. RC-3 records 6 received. Difference +$12.50. This review is requested due to an ordered quantity mismatch and a received quantity mismatch; please verify the billed quantity.\"\n}"
+            }
+          ],
+          "role": "model"
+        },
+        "finishReason": "STOP",
+        "index": 0
+      }
+    ],
+    "usageMetadata": {
+      "promptTokenCount": 326,
+      "candidatesTokenCount": 90,
+      "totalTokenCount": 416,
+      "promptTokensDetails": [
+        {
+          "modality": "TEXT",
+          "tokenCount": 326
+        }
+      ],
+      "serviceTier": "standard"
+    },
+    "modelVersion": "gemini-3.1-flash-lite"
+  },
+  "checksum": "2b70bb2ac0dc832f710086b5a9f29235b4c5217e038b3d21c5af608544d1fbf7",
+  "validated": {
+    "note": "INV-4 bills 7 at $12.50 for $87.50. PO-3 specifies 6 at $12.50 for $75.00. RC-3 records 6 received. Difference +$12.50. This review is requested due to an ordered quantity mismatch and a received quantity mismatch; please verify the billed quantity."
+  },
+  "omitted_metadata": [
+    "responseId",
+    "thoughtSignature"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "origin": "live",
+  "config": {
+    "model": "gemini-3.1-flash-lite",
+    "kind": "extraction",
+    "sha256": "4a7c7a637306b0c0b349550648c4257d93d1acf267c000ef434b18b2c2d62e1f",
+    "prompt": "eea26bad157f7b834dcd4966ce8ea4ee01a0a01f09a282dcc1258282936b08f2",
+    "schema": "5eee68b5bccae83639b37f159db876a03a146af1e3f91a62e3eb4ee8864e7875",
+    "evidence": null,
+    "provider": "gemini",
+    "api": "generateContent-v1beta",
+    "detail": "default"
+  },
+  "time": "2026-12-18T01:04:11.021+00:00",
+  "response": {
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "text": "{\n  \"invoice_number\": \"INV-5\",\n  \"supplier_id\": \"S2\",\n  \"po_id\": \"PO-4\",\n  \"sku\": \"ADP-9\",\n  \"quantity\": 10,\n  \"unit_cents\": 840,\n  \"total_cents\": 8400\n}"
+            }
+          ],
+          "role": "model"
+        },
+        "finishReason": "STOP",
+        "index": 0
+      }
+    ],
+    "usageMetadata": {
+      "promptTokenCount": 1204,
+      "candidatesTokenCount": 81,
+      "totalTokenCount": 1285,
+      "promptTokensDetails": [
+        {
+          "modality": "IMAGE",
+          "tokenCount": 1080
+        },
+        {
+          "modality": "TEXT",
+          "tokenCount": 124
+        }
+      ],
+      "serviceTier": "standard"
+    },
+    "modelVersion": "gemini-3.1-flash-lite"
+  },
+  "checksum": "76eac1cc7e624f9dc72fc2b4a9c6122a3d89868d027069fb480728801f5b32ca",
+  "validated": {
+    "invoice_number": "INV-5",
+    "supplier_id": "S2",
+    "po_id": "PO-4",
+    "sku": "ADP-9",
+    "quantity": 10,
+    "unit_cents": 840,
+    "total_cents": 8400
+  },
+  "omitted_metadata": [
+    "responseId",
+    "thoughtSignature"
+  ]
+}
