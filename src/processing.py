@@ -20,7 +20,7 @@ class Pipeline:
 
     def batch(self, failed_only=False, progress=None):
         prior = {r["id"]: r for r in self.store.rows()}
-        self.store.references(self.records)
+        pending = []
         for index, path in enumerate(self.paths):
             doc = path.stem
             old = prior.get(doc)
@@ -49,11 +49,13 @@ class Pipeline:
             else:
                 row = dict(id=doc, filename=path.name, position=index, sha=digest(image),
                            original=fields, current=fields, review="Open", draft=None,
-                           error=meta.get("error"), mode=self.cfg.mode,
+                           error=meta.get("error"), refresh_error=None, mode=self.cfg.mode,
                            extraction={k: v for k, v in meta.items() if k != "raw"})
-            with self.store.db:
-                self.store.save(row, "Extraction failed" if not fields else "Extracted", meta, image)
+            pending.append((row, "Extraction failed" if not fields else "Extracted", meta, image))
         with self.store.db:
+            self.store.references(self.records)
+            for args in pending:
+                self.store.save(*args)
             self.recalculate()
         if progress:
             progress(len(self.paths), len(self.paths), "Complete")

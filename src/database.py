@@ -25,12 +25,11 @@ class Store:
         """)
 
     def references(self, records):
-        with self.db:
-            for table, cols in (("purchase_orders", ("po_id", "supplier_id")),
-                                ("receipts", ("receipt_id", "po_id"))):
-                self.db.execute(f"DELETE FROM {table}")
-                self.db.executemany(f"INSERT INTO {table} VALUES(?,?,?,?)",
-                    [(i, r[cols[0]], r[cols[1]], json.dumps(r)) for i, r in enumerate(records[table])])
+        for table, cols in (("purchase_orders", ("po_id", "supplier_id")),
+                            ("receipts", ("receipt_id", "po_id"))):
+            self.db.execute(f"DELETE FROM {table}")
+            self.db.executemany(f"INSERT INTO {table} VALUES(?,?,?,?)",
+                [(i, r[cols[0]], r[cols[1]], json.dumps(r)) for i, r in enumerate(records[table])])
 
     def save(self, row, action, meta=None, image=None):
         state = json.dumps(row)
