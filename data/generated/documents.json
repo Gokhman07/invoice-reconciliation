@@ -1,0 +1,10 @@
+[
+  "tasks/invoices/images/clean.png",
+  "tasks/invoices/images/wrong-price.png",
+  "tasks/invoices/images/duplicate.png",
+  "tasks/invoices/images/missing-reference.png",
+  "data/generated/images/wrong-quantity.png",
+  "data/generated/images/short-receipt.png",
+  "data/generated/images/correction.png",
+  "data/generated/images/additional-valid.png"
+]

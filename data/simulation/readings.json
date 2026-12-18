@@ -1,0 +1,10 @@
+{
+  "clean": ["INV-1","S1","PO-1","CAB-1",5,2000,10000],
+  "wrong-price": ["INV-2","S1","PO-2","CAB-1",5,2400,12000],
+  "duplicate": ["INV-1","S1","PO-1","CAB-1",5,2000,10000],
+  "missing-reference": ["INV-3","S1",null,"CAB-1",5,2000,10000],
+  "wrong-quantity": ["INV-4","S2","PO-3","HUB-2",7,1250,8750],
+  "short-receipt": ["INV-5","S2","PO-4","ADP-9",10,840,8400],
+  "correction": ["INV-6","S3",null,"KIT-3",3,1999,5997],
+  "additional-valid": ["INV-7","S3","PO-6","PWR-8",4,3125,12500]
+}

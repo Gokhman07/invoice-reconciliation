@@ -1,0 +1,90 @@
+[
+  {
+    "file_id": "clean",
+    "invoice_number": "INV-1",
+    "supplier_id": "S1",
+    "po_id": "PO-1",
+    "sku": "CAB-1",
+    "quantity": 5,
+    "unit_cents": 2000,
+    "total_cents": 10000,
+    "layout": "a"
+  },
+  {
+    "file_id": "wrong-price",
+    "invoice_number": "INV-2",
+    "supplier_id": "S1",
+    "po_id": "PO-2",
+    "sku": "CAB-1",
+    "quantity": 5,
+    "unit_cents": 2400,
+    "total_cents": 12000,
+    "layout": "b"
+  },
+  {
+    "file_id": "duplicate",
+    "invoice_number": "INV-1",
+    "supplier_id": "S1",
+    "po_id": "PO-1",
+    "sku": "CAB-1",
+    "quantity": 5,
+    "unit_cents": 2000,
+    "total_cents": 10000,
+    "layout": "a"
+  },
+  {
+    "file_id": "missing-reference",
+    "invoice_number": "INV-3",
+    "supplier_id": "S1",
+    "po_id": null,
+    "sku": "CAB-1",
+    "quantity": 5,
+    "unit_cents": 2000,
+    "total_cents": 10000,
+    "layout": "b"
+  },
+  {
+    "file_id": "wrong-quantity",
+    "invoice_number": "INV-4",
+    "supplier_id": "S2",
+    "po_id": "PO-3",
+    "sku": "HUB-2",
+    "quantity": 7,
+    "unit_cents": 1250,
+    "total_cents": 8750,
+    "layout": "a"
+  },
+  {
+    "file_id": "short-receipt",
+    "invoice_number": "INV-5",
+    "supplier_id": "S2",
+    "po_id": "PO-4",
+    "sku": "ADP-9",
+    "quantity": 10,
+    "unit_cents": 840,
+    "total_cents": 8400,
+    "layout": "b"
+  },
+  {
+    "file_id": "correction",
+    "invoice_number": "INV-6",
+    "supplier_id": "S3",
+    "po_id": "PO-5",
+    "sku": "KIT-3",
+    "quantity": 3,
+    "unit_cents": 1999,
+    "total_cents": 5997,
+    "layout": "a"
+  },
+  {
+    "file_id": "additional-valid",
+    "invoice_number": "INV-7",
+    "supplier_id": "S3",
+    "po_id": "PO-6",
+    "sku": "PWR-8",
+    "quantity": 4,
+    "unit_cents": 3125,
+    "total_cents": 12500,
+    "layout": "b"
+  }
+]

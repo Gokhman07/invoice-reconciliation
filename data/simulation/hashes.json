@@ -1,0 +1,10 @@
+{
+  "clean": "dddb26ef0a37bbef0ce06bf2b985c7c2e7115fc13e26e6230c33e66fa77e69c6",
+  "wrong-price": "d86cb325753f8356ec623864cc08feae4fc87e42dd4fc6d40cf8472e2739e993",
+  "duplicate": "dddb26ef0a37bbef0ce06bf2b985c7c2e7115fc13e26e6230c33e66fa77e69c6",
+  "missing-reference": "54675ae6c067b8b9c00825c43692f4e408de546aadf0cce04fa217f3b73be7ef",
+  "wrong-quantity": "f05c64462d83ba197dda881b85d2037354f1bd9d1850da86ccd33b790a0b505d",
+  "short-receipt": "4a7c7a637306b0c0b349550648c4257d93d1acf267c000ef434b18b2c2d62e1f",
+  "correction": "f5989b5c27d2e849e4d9058e8b9074e692e1c54b1d5a4ce9bb8cdd16c6a999ed",
+  "additional-valid": "756f3cae9dccb799f17d84be832a8c1fc85487e75f469ff38ea79dff936d49f5"
+}

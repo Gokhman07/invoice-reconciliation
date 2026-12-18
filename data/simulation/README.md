@@ -1,0 +1,1 @@
+Hand-transcribed simulated model outputs for the eight fixed images. Arrays follow InvoiceExtraction field order. INV-6 intentionally omits the visibly printed PO-5 to exercise correction. No network or OCR is involved. Failure fixtures are injected in tests. These files have no role in live or replay processing.

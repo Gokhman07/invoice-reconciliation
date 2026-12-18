@@ -1,0 +1,1 @@
+Only successful live calls populate extraction/ and discrepancy/ here. Each file is keyed by input and configuration. Failed or invalid responses stay in local audit storage. Review contents before sharing. No API responses were supplied in the starter.

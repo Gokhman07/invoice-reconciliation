@@ -1,0 +1,9 @@
+file_id,po,receipt,status,expected,billed,difference,reason
+clean,PO-1,RC-1,Reconciled,10000,10000,0,
+wrong-price,PO-2,RC-2,Discrepant,10000,12000,2000,Unit price mismatch
+duplicate,,,Duplicate,,10000,,Duplicate of clean
+missing-reference,,,Unresolved,,10000,,Missing purchase order
+wrong-quantity,PO-3,RC-3,Discrepant,7500,8750,1250,Ordered quantity mismatch|Received quantity mismatch
+short-receipt,PO-4,RC-4,Discrepant,8400,8400,0,Received quantity mismatch
+correction,PO-5,RC-5,Reconciled,5997,5997,0,
+additional-valid,PO-6,RC-6,Reconciled,12500,12500,0,

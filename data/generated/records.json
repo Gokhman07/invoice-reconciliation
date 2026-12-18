@@ -1,0 +1,84 @@
+{
+  "purchase_orders": [
+    {
+      "po_id": "PO-1",
+      "supplier_id": "S1",
+      "sku": "CAB-1",
+      "quantity": 5,
+      "unit_cents": 2000
+    },
+    {
+      "po_id": "PO-2",
+      "supplier_id": "S1",
+      "sku": "CAB-1",
+      "quantity": 5,
+      "unit_cents": 2000
+    },
+    {
+      "po_id": "PO-3",
+      "supplier_id": "S2",
+      "sku": "HUB-2",
+      "quantity": 6,
+      "unit_cents": 1250
+    },
+    {
+      "po_id": "PO-4",
+      "supplier_id": "S2",
+      "sku": "ADP-9",
+      "quantity": 10,
+      "unit_cents": 840
+    },
+    {
+      "po_id": "PO-5",
+      "supplier_id": "S3",
+      "sku": "KIT-3",
+      "quantity": 3,
+      "unit_cents": 1999
+    },
+    {
+      "po_id": "PO-6",
+      "supplier_id": "S3",
+      "sku": "PWR-8",
+      "quantity": 4,
+      "unit_cents": 3125
+    }
+  ],
+  "receipts": [
+    {
+      "receipt_id": "RC-1",
+      "po_id": "PO-1",
+      "sku": "CAB-1",
+      "quantity": 5
+    },
+    {
+      "receipt_id": "RC-2",
+      "po_id": "PO-2",
+      "sku": "CAB-1",
+      "quantity": 5
+    },
+    {
+      "receipt_id": "RC-3",
+      "po_id": "PO-3",
+      "sku": "HUB-2",
+      "quantity": 6
+    },
+    {
+      "receipt_id": "RC-4",
+      "po_id": "PO-4",
+      "sku": "ADP-9",
+      "quantity": 8
+    },
+    {
+      "receipt_id": "RC-5",
+      "po_id": "PO-5",
+      "sku": "KIT-3",
+      "quantity": 3
+    },
+    {
+      "receipt_id": "RC-6",
+      "po_id": "PO-6",
+      "sku": "PWR-8",
+      "quantity": 4
+    }
+  ]
+}
