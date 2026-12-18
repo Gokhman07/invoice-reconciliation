@@ -97,10 +97,16 @@ class Gateway:
     def __init__(self, settings: Settings, client=None):
         self.cfg = settings
         self.client = client
+        self.quota_blocked = False
 
     def request(self, kind, schema, prompt, content, meta):
         import openai
 
+        if self.quota_blocked:
+            meta["source"] = "skipped"
+            raise RuntimeError(
+                "Skipped after OpenAI reported insufficient API quota. Retry after funding."
+            )
         if self.client is None:
             if not os.getenv("OPENAI_API_KEY"):
                 raise RuntimeError("OPENAI_API_KEY required for live processing")
@@ -125,6 +131,16 @@ class Gateway:
             except (openai.APIConnectionError, openai.APIStatusError) as exc:
                 status = getattr(exc, "status_code", None)
                 meta["attempt_errors"].append([type(exc).__name__, status])
+                quota_codes = (
+                    "insufficient_quota",
+                    "credit_balance_exhausted",
+                    "billing_hard_limit_reached",
+                )
+                if status == 429 and (exc.code in quota_codes or exc.type == "insufficient_quota"):
+                    self.quota_blocked = True
+                    raise RuntimeError(
+                        "OpenAI API quota exhausted (HTTP 429). Check API billing before retrying."
+                    ) from None
                 if attempt == 2 or (status and status < 500 and status not in (408, 409, 429)):
                     raise RuntimeError(
                         f"OpenAI {type(exc).__name__} (HTTP {status or 'unavailable'})"

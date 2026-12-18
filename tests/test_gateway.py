@@ -215,3 +215,35 @@ def test_mocked_batch_then_offline_replay(tmp_path, pipe, monkeypatch):
     assert all(r["extraction"]["source"] == "replay" for r in replayed)
     assert [r["draft"]["source"] for r in replayed if r["draft"]] == ["replay"] * 3
     replay.store.close()
+
+
+def test_exhausted_credit_skips_network_until_next_batch(tmp_path, pipe):
+    calls = []
+
+    def respond(req):
+        calls.append(req)
+        if len(calls) == 1:
+            return httpx.Response(
+                429,
+                json={
+                    "error": {
+                        "code": "credit_balance_exhausted",
+                        "type": "insufficient_quota",
+                        "message": "Example provider error containing private organization information",
+                    }
+                },
+            )
+        return response(json.dumps(pipe.store.get("clean")["current"]))
+
+    cfg = Settings("live", "mock", tmp_path / "cache")
+    p = Pipeline(cfg, tmp_path / "quota.db", Gateway(cfg, transport(respond)))
+    p.paths = [p.paths[0], p.paths[2]]
+    first, second = p.batch()
+    assert len(calls) == 1 and "quota exhausted" in first["error"]
+    assert second["extraction"]["source"] == "skipped"
+    assert "private organization" not in str(p.store.events())
+    assert not list(cfg.cache.glob("extraction/*.json"))
+    original, duplicate = p.batch(failed_only=True)
+    assert len(calls) == 2
+    assert original["status"] == "Reconciled" and duplicate["status"] == "Duplicate"
+    p.store.close()

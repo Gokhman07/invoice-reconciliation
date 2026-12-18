@@ -18,6 +18,8 @@ class Pipeline:
             raise ValueError("Source filenames must have unique stems")
 
     def batch(self, failed_only=False, progress=None):
+        # Allow a later manual retry while avoiding more billable calls in a blocked batch.
+        self.gateway.quota_blocked = False
         prior = {r["id"]: r for r in self.store.rows()}
         pending = []
         for index, path in enumerate(self.paths):

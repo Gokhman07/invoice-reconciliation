@@ -24,7 +24,7 @@ INV-2 contributes $20.00 and INV-4 contributes $12.50. Both INV-4 and INV-5 diff
 
 ## Model evaluation
 
-No live key or genuine captures were available for this run. Real calls observed 0. Model accuracy, real note quality and genuine end-to-end performance are unmeasured. The passing checks measure deterministic logic and the review workflow using labeled simulation. SDK transport tests use isolated mock responses. Run the live batch, then run the replay evaluation for model metrics.
+This simulation evaluation uses zero live calls or genuine captures. Model accuracy, real note quality and genuine end-to-end performance are unmeasured. The passing checks measure deterministic logic and the review workflow using labeled simulation. SDK transport tests use isolated mock responses. Run the live batch, then run the replay evaluation for model metrics.
 
 ## Scoring method
 

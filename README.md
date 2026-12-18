@@ -2,7 +2,7 @@
 
 A local accounts-payable workbench for Alternative B. It helps a reviewer answer three questions. Which purchase order and receipt support this invoice? Does the billed amount agree? What still needs human verification?
 
-**Demo status** · Eight fictional images, two layouts, six orders and six receipts. Simulation, review and persistence work offline. OpenAI extraction and note generation are implemented and tested through a mocked SDK transport. No live key was available. Genuine captures and real model evaluation are outstanding.
+**Demo status** · Eight fictional images, two layouts, six orders and six receipts. Simulation, review and persistence work offline. OpenAI extraction and note generation are implemented and tested through a mocked SDK transport. The live batch reached OpenAI, which returned HTTP 429 for exhausted quota. No model outputs were received. Genuine captures and real model evaluation are outstanding.
 
 [Evaluation](EVALUATION.md) · [Walkthrough](WALKTHROUGH.md) · [AI usage](LLM_USAGE.md) · [Submission checklist](SUBMISSION_CHECKLIST.md)
 
@@ -47,6 +47,8 @@ In the root `.env`, set `OPENAI_API_KEY` to your approved key and `OPENAI_MODEL`
 python -m scripts.run_pipeline --mode live
 PROCESSING_MODE=live streamlit run app.py
 ```
+
+After an explicit insufficient-quota error, the batch skips further network requests. Cached responses remain usable. Once API access is restored, retry the batch.
 
 The batch writes successful raw SDK responses, validated values and metadata to `data/replay/extraction/` and `data/replay/discrepancy/`. Identical image bytes can share one recording, while the ledger retains both document IDs. Repeating the batch reuses valid captures. Review any errors and use **Retry failed invoices** or `python -m scripts.run_pipeline --mode live --retry-failed`. For rejected drafts use **Regenerate Draft Note** in live mode to request another version. A full run retries failed drafts. Previous accepted versions are archived.
 
@@ -130,7 +132,7 @@ The original cases are clean, incorrect unit price, duplicate and missing PO. Ad
 
 ## Verification and limits
 
-The offline suite passed 36 tests. The [simulation report](EVALUATION.md) records 8/8 outcomes and a separate pre-correction check. Potential overcharges total **$32.50**. A $20.00 price difference and a $12.50 quantity difference account for the total. Two documents disagree with deliveries. Check the receipt even when the invoice total agrees.
+The offline suite passed 37 tests. The [simulation report](EVALUATION.md) records 8/8 outcomes and a separate pre-correction check. Potential overcharges total **$32.50**. A $20.00 price difference and a $12.50 quantity difference account for the total. Two documents disagree with deliveries. Check the receipt even when the invoice total agrees.
 
 This is a single-reviewer local demonstration with one line per document, trusted local purchase tables, a fixed manifest and no PDF support. Confirm model access, AI extraction accuracy and genuine note replay before submission. Future work would add a larger independently annotated sample, stronger semantic draft checks and concurrency controls for shared review. Authentication, external accounting and payment execution are outside scope.
 

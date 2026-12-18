@@ -8,7 +8,7 @@ OpenAI Codex (GPT-6, exact deployment version unavailable) wrote the Python modu
 
 The development workflow separated the renderer and reference scorer from the runtime. In live mode Pillow checks the source format, then the SDK sends the image. The prompt says “Never infer an ID from another field.” Python validates the seven fields and matches references. A separate request asks the model to “Use every supplied numeric field exactly once, including repeated quantities and prices.” This makes it possible to reject a draft with a different reference, amount or count. The check cannot verify every semantic relationship. Every draft needs review.
 
-The application uses a configurable OpenAI model with image and schema support. A single adapter shares cache, failure and provenance handling. The [workflow manifest](ai-workflow/manifest.json) records exact request settings. API credentials were unavailable. Local tests passed synthetic HTTP responses through the actual SDK. The screenshot review and simulation test demonstrate UI and business logic only.
+The application uses a configurable OpenAI model with image and schema support. A single adapter shares cache, failure and provenance handling. The [workflow manifest](ai-workflow/manifest.json) records exact request settings. OpenAI returned an insufficient-quota error during live verification. No extraction or draft was returned. The gateway now stops further requests in that batch while allowing a new batch after quota is restored. Local tests passed synthetic HTTP responses through the actual SDK. The screenshot review and simulation test demonstrate UI and business logic only.
 
 ## What changed after checking
 

@@ -12,7 +12,7 @@ There are eight fictional documents across two layouts. Four came from the pack.
 
 Open **Review queue**, select `clean.png`, and expand the original extraction.
 
-“This run uses labeled simulation because I did not have a live API key. In live mode the OpenAI Responses API gets the source image. Pydantic checks the seven returned fields. I can replay saved responses using the image and configuration hashes. Audit history records the origin, attempts and original output.
+“This run uses labeled simulation because the live batch encountered an API quota limit. In live mode the OpenAI Responses API gets the source image. Pydantic checks the seven returned fields. I can replay saved responses using the image and configuration hashes. Audit history records the origin, attempts and original output.
 
 Python matches supplier S1 and PO-1, verifies the SKU and joins receipt RC-1. Five units at $20 give $100. The invoice agrees. The two similar purchase orders show why matching by amount would be unreliable.”
 
@@ -40,7 +40,7 @@ Select `correction.png`. Enter **PO-5**, choose **Save & Recalculate**, then **M
 
 ## 3:35–4:00 · Evidence and limits
 
-“Thirty-six automated checks passed. The eight simulated outcomes and the extra pre-correction state agree with an independently prepared key. These checks measure the application’s behavior on a tiny fixture set. I still need an approved live run, genuine replay captures and a review of model wording. I would next expand the labeled samples with more challenging supplier layouts.”
+“Thirty-seven automated checks passed. The eight simulated outcomes and the extra pre-correction state agree with an independently prepared key. These checks measure the application’s behavior on a tiny fixture set. I still need an approved live run, genuine replay captures and a review of model wording. I would next expand the labeled samples with more challenging supplier layouts.”
 
 ## Interview questions
 

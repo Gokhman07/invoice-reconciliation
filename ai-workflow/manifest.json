@@ -23,7 +23,7 @@
         "../src/schemas.py",
         "../requirements.txt"
       ],
-      "notes": "Vision transcription and evidence-based drafts. Exercised with mock HTTP transport only."
+      "notes": "Vision transcription and evidence-based drafts. Mock transport passed. A live extraction attempt returned insufficient quota."
     },
     "skills": {
       "status": "used",
@@ -93,11 +93,11 @@
     {
       "name": "OpenAI Responses for vision and drafts",
       "category": "application_models_and_parameters",
-      "purpose": "Vision transcription and evidence-based drafts. Exercised with mock HTTP transport only.",
+      "purpose": "Vision transcription and evidence-based drafts. Mock transport passed. A live extraction attempt returned insufficient quota.",
       "original_path_or_scope": "../src/model.py",
       "saved_path": "../src/model.py",
       "version_or_commit": "openai 2.8.1, c78d41c",
-      "used_during": "Implementation and mock integration tests",
+      "used_during": "Implementation, mock integration tests and live verification attempt",
       "status": "used",
       "parameters": {
         "model": "OPENAI_MODEL (default gpt-4.1-mini)",
@@ -177,7 +177,7 @@
       "restore": "Copy .env.example to .env in the root. Use simulation without a key.",
       "replay": "Copy .env.example to .env in the root. Use simulation without a key.",
       "redactions": [
-        "Host-specific paths and personal configuration omitted. No API key was available."
+        "Host-specific paths and personal configuration omitted. API key excluded."
       ]
     }
   ],

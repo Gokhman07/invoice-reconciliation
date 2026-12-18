@@ -18,7 +18,7 @@ The development request included “Re-evaluate affected duplicate relationships
 
 ## Reproduce or replay
 
-Use Python 3.11 and the [root instructions](../README.md). From the repository root, run `python -m pytest -v` then `python -m scripts.evaluate` for the offline checks. To create real captures, configure an approved key and run `python -m scripts.run_pipeline --mode live`. With those files and the identical model setting, use `python -m scripts.run_pipeline --mode replay` without a key. No captures were available during this build. Simulation is the default and has its own readings, labels and database.
+Use Python 3.11 and the [root instructions](../README.md). From the repository root, run `python -m pytest -v` then `python -m scripts.evaluate` for the offline checks. To create real captures, configure an approved key and run `python -m scripts.run_pipeline --mode live`. With those files and the identical model setting, use `python -m scripts.run_pipeline --mode replay` without a key. The live attempt returned insufficient quota. No captures were available during this build. Simulation is the default and has its own readings, labels and database.
 
 ## Decisions and limitations
 

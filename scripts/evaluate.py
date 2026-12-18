@@ -133,7 +133,7 @@ def run(mode, folder):
                 "",
                 "## Model evaluation",
                 "",
-                "No live key or genuine captures were available for this run. Real calls observed 0. "
+                "This simulation evaluation uses zero live calls or genuine captures. "
                 "Model accuracy, real note quality and genuine end-to-end performance are unmeasured. "
                 "The passing checks measure deterministic logic and the review workflow using labeled simulation. "
                 "SDK transport tests use isolated mock responses. Run the live batch, then run the replay evaluation for model metrics.",
