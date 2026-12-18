@@ -178,3 +178,40 @@ def test_missing_live_key(tmp_path, monkeypatch, pipe):
     value, meta = g.execute("extraction", "clean", digest(image), image=image)
     assert value is None and "OPENAI_API_KEY" in meta["error"]
     assert not list(tmp_path.glob("extraction/*.json"))
+
+
+def test_mocked_batch_then_offline_replay(tmp_path, pipe, monkeypatch):
+    """Exercise both SDK operations and all eight source IDs without real or shared recordings."""
+    import base64
+    from src.reconciliation import summarize
+
+    fixtures = {r["sha"]: r for r in pipe.store.rows()}
+    calls = []
+
+    def handle(request):
+        body = json.loads(request.content)
+        content = body["input"][0]["content"][0]
+        calls.append(content["type"])
+        if content["type"] == "input_image":
+            image = base64.b64decode(content["image_url"].split(",")[1])
+            return response(json.dumps(fixtures[digest(image)]["original"]))
+        evidence = json.loads(content["text"])
+        target = next(
+            r for r in fixtures.values() if r["current"]["invoice_number"] == evidence["invoice"]
+        )
+        assert evidence == facts(target)
+        return response(json.dumps(dict(note=fallback(target))))
+
+    cfg = Settings("live", "mock", tmp_path / "mock-only")
+    p = Pipeline(cfg, tmp_path / "capture.db", Gateway(cfg, transport(handle)))
+    first = p.batch()
+    assert calls.count("input_image") == 7 and calls.count("input_text") == 3
+    assert p.store.get("duplicate")["extraction"]["source"] == "live cache"
+    p.store.close()
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    replay = Pipeline(Settings("replay", "mock", cfg.cache), tmp_path / "offline.db")
+    replayed = replay.batch()
+    assert summarize(replayed) == summarize(first)
+    assert all(r["extraction"]["source"] == "replay" for r in replayed)
+    assert [r["draft"]["source"] for r in replayed if r["draft"]] == ["replay"] * 3
+    replay.store.close()
