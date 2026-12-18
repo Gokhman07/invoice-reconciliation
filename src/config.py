@@ -31,5 +31,7 @@ class Settings:
 
     @classmethod
     def load(cls, mode=None):
-        return cls(mode or os.getenv("PROCESSING_MODE", "simulation"),
-                   os.getenv("OPENAI_MODEL", "gpt-4.1-mini"))
+        return cls(
+            mode or os.getenv("PROCESSING_MODE", "simulation"),
+            os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
+        )

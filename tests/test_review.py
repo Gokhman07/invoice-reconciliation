@@ -24,7 +24,9 @@ def test_correction_and_restart(pipe, tmp_path):
 
 def test_identity_edits(pipe):
     pipe.action("duplicate", "Reviewed")
-    pipe.action("clean", "Correction", dict(pipe.store.get("clean")["current"], invoice_number="NEW"))
+    pipe.action(
+        "clean", "Correction", dict(pipe.store.get("clean")["current"], invoice_number="NEW")
+    )
     assert pipe.store.get("duplicate")["status"] == "Reconciled"
     assert pipe.store.get("duplicate")["review"] == "Open"
     pipe.action("clean", "Reset")

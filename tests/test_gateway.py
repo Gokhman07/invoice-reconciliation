@@ -1,7 +1,7 @@
 """Synthetic SDK transport only. Never put mock recordings in the project cache."""
+
 import io
 import json
-from unittest.mock import Mock
 
 import httpx
 import openai
@@ -15,19 +15,46 @@ from src.schemas import InvoiceExtraction
 
 
 def transport(handler):
-    return openai.OpenAI(api_key="unit-test-only", max_retries=0,
-                         http_client=httpx.Client(transport=httpx.MockTransport(handler)))
+    return openai.OpenAI(
+        api_key="unit-test-only",
+        max_retries=0,
+        http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+    )
 
 
 def response(text):
-    return httpx.Response(200, json={"id": "test", "object": "response", "status": "completed",
-        "model": "mock", "created_at": 0, "output": [{"type": "message", "id": "m",
-        "role": "assistant", "status": "completed",
-        "content": [{"type": "output_text", "text": text, "annotations": []}]}]})
+    return httpx.Response(
+        200,
+        json={
+            "id": "test",
+            "object": "response",
+            "status": "completed",
+            "model": "mock",
+            "created_at": 0,
+            "output": [
+                {
+                    "type": "message",
+                    "id": "m",
+                    "role": "assistant",
+                    "status": "completed",
+                    "content": [{"type": "output_text", "text": text, "annotations": []}],
+                }
+            ],
+        },
+    )
 
 
-@pytest.mark.parametrize("change", [dict(quantity=-1), dict(quantity=True), dict(unit_cents=1.3),
-                                     dict(total_cents=-1), dict(supplier_id=""), dict(sku="unknown")])
+@pytest.mark.parametrize(
+    "change",
+    [
+        dict(quantity=-1),
+        dict(quantity=True),
+        dict(unit_cents=1.3),
+        dict(total_cents=-1),
+        dict(supplier_id=""),
+        dict(sku="unknown"),
+    ],
+)
 def test_bad_values(pipe, change):
     with pytest.raises(ValueError):
         InvoiceExtraction.model_validate(dict(pipe.store.get("clean")["current"], **change))
@@ -45,11 +72,13 @@ def test_bad_output(pipe, tmp_path, text):
 def test_cache_and_jpeg(pipe, tmp_path, monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     fields = pipe.store.get("clean")["current"]
+
     def handle(request):
         body = json.loads(request.content)
         assert body["input"][0]["content"][0]["image_url"].startswith("data:image/jpeg;base64,")
         assert body["text"]["format"]["strict"]
         return response(json.dumps(fields))
+
     stream = io.BytesIO()
     Image.open(io.BytesIO(pipe.store.image("clean"))).save(stream, format="JPEG")
     img = stream.getvalue()
@@ -58,11 +87,11 @@ def test_cache_and_jpeg(pipe, tmp_path, monkeypatch):
     replay = Gateway(Settings("replay", "mock", tmp_path))
     result, meta = replay.execute("extraction", "x", digest(img), image=img)
     assert result == fields and meta["source"] == "replay"
-    for other in (img+b"changed", b"bad"):
+    for other in (img + b"changed", b"bad"):
         assert replay.execute("extraction", "x", digest(other), image=other)[0] is None
     changed = Gateway(Settings("replay", "different", tmp_path))
     assert changed.execute("extraction", "x", digest(img), image=img)[0] is None
-    file, = tmp_path.glob("extraction/*.json")
+    (file,) = tmp_path.glob("extraction/*.json")
     record = json.loads(file.read_text())
     record["response"]["id"] = "altered"
     file.write_text(json.dumps(record))
@@ -73,15 +102,17 @@ def test_timeout_isolated_retry_and_fallback(tmp_path, pipe, monkeypatch):
     monkeypatch.setattr("src.model.time.sleep", lambda _: None)
     wrong = pipe.store.get("wrong-price")["current"]
     calls = []
+
     def handler(req):
         calls.append(req)
         if len(calls) <= 3:
             raise httpx.ReadTimeout("simulated timeout", request=req)
         if len(calls) == 4:
-            return httpx.Response(429, json={"error":{"message":"simulated"}})
+            return httpx.Response(429, json={"error": {"message": "simulated"}})
         if len(calls) == 5:
             return response(json.dumps(wrong))
-        return response(json.dumps({"note":"Pay $999 now"}))
+        return response(json.dumps({"note": "Pay $999 now"}))
+
     cfg = Settings("live", "mock", tmp_path)
     p = Pipeline(cfg, tmp_path / "mock.db", Gateway(cfg, transport(handler)))
     p.paths = p.paths[:2]
@@ -91,7 +122,9 @@ def test_timeout_isolated_retry_and_fallback(tmp_path, pipe, monkeypatch):
     assert second["difference"] == 2000 and "fallback" in second["draft"]["source"]
     assert second["draft"]["error"] and "PO-2" in second["draft"]["text"]
     assert len(calls) == 6
-    p.gateway.client = transport(lambda req: response(json.dumps(pipe.store.get("clean")["current"])))
+    p.gateway.client = transport(
+        lambda req: response(json.dumps(pipe.store.get("clean")["current"]))
+    )
     assert p.batch(failed_only=True)[0]["status"] == "Reconciled"
     p.store.close()
 
@@ -102,7 +135,10 @@ def test_note_replay(pipe, tmp_path):
     check_note(text, facts(row))
     with pytest.raises(ValueError):
         check_note(text.replace("$20.00", "$40.00"), facts(row))
-    g = Gateway(Settings("live", "mock", tmp_path), transport(lambda r: response(json.dumps({"note": text}))))
+    g = Gateway(
+        Settings("live", "mock", tmp_path),
+        transport(lambda r: response(json.dumps({"note": text}))),
+    )
     args = ("discrepancy", "wrong-price", row["sha"])
     assert g.execute(*args, evidence=facts(row))[0]["note"] == text
     replay = Gateway(Settings("replay", "mock", tmp_path))

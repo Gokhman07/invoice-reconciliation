@@ -1,4 +1,5 @@
 """Pure rules. Document order determines the first occurrence of an invoice."""
+
 from collections import Counter
 
 from .schemas import InvoiceExtraction
@@ -7,8 +8,17 @@ STATUSES = ("Reconciled", "Discrepant", "Duplicate", "Unresolved", "Processing F
 
 
 def reconcile(doc_id: str, fields: dict | None, records: dict, seen: dict) -> dict:
-    result = dict(status="Unresolved", po=None, receipt=None, expected=None, billed=None,
-                  calculated=None, difference=None, verified=False, reasons=[])
+    result = dict(
+        status="Unresolved",
+        po=None,
+        receipt=None,
+        expected=None,
+        billed=None,
+        calculated=None,
+        difference=None,
+        verified=False,
+        reasons=[],
+    )
 
     def stop(reason, status="Unresolved"):
         result["status"] = status
@@ -28,8 +38,11 @@ def reconcile(doc_id: str, fields: dict | None, records: dict, seen: dict) -> di
         reasons.append("Invoice arithmetic mismatch")
     if not inv.po_id:
         return stop("Missing purchase order")
-    orders = [p for p in records["purchase_orders"]
-              if p["supplier_id"] == inv.supplier_id and p["po_id"] == inv.po_id]
+    orders = [
+        p
+        for p in records["purchase_orders"]
+        if p["supplier_id"] == inv.supplier_id and p["po_id"] == inv.po_id
+    ]
     if len(orders) != 1:
         return stop("Ambiguous purchase order" if orders else "No matching purchase order")
     po = orders[0]
@@ -50,8 +63,12 @@ def reconcile(doc_id: str, fields: dict | None, records: dict, seen: dict) -> di
     if inv.quantity != receipt["quantity"]:
         reasons.append("Received quantity mismatch")
     expected = po["quantity"] * po["unit_cents"]
-    result.update(status="Discrepant" if reasons else "Reconciled", expected=expected,
-                  difference=inv.total_cents - expected, verified=result["calculated"] == inv.total_cents)
+    result.update(
+        status="Discrepant" if reasons else "Reconciled",
+        expected=expected,
+        difference=inv.total_cents - expected,
+        verified=result["calculated"] == inv.total_cents,
+    )
     return result
 
 
@@ -59,9 +76,13 @@ def summarize(rows: list[dict]) -> dict:
     counts = Counter(r["status"] for r in rows)
     verified = [r for r in rows if r["verified"]]
     differences = [r["difference"] for r in verified]
-    return dict(counts={s: counts[s] for s in STATUSES}, total=len(rows),
-                billed=sum(r["billed"] for r in verified),
-                expected=sum(r["expected"] for r in verified),
-                positive=sum(d for d in differences if d > 0),
-                negative=sum(d for d in differences if d < 0),
-                net=sum(differences), verified=len(verified))
+    return dict(
+        counts={s: counts[s] for s in STATUSES},
+        total=len(rows),
+        billed=sum(r["billed"] for r in verified),
+        expected=sum(r["expected"] for r in verified),
+        positive=sum(d for d in differences if d > 0),
+        negative=sum(d for d in differences if d < 0),
+        net=sum(differences),
+        verified=len(verified),
+    )

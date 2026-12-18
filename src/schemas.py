@@ -17,8 +17,10 @@ class InvoiceExtraction(BaseModel):
     @field_validator("invoice_number", "supplier_id", "po_id", "sku")
     @classmethod
     def identifier(cls, v):
-        if v is not None and (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_./-]{0,63}", v)
-                              or v.lower() in {"none", "null", "unknown", "missing", "unreadable", "n/a"}):
+        if v is not None and (
+            not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_./-]{0,63}", v)
+            or v.lower() in {"none", "null", "unknown", "missing", "unreadable", "n/a"}
+        ):
             raise ValueError("Missing or invalid identifier")
         return v
 
@@ -40,7 +42,7 @@ def usd(cents: int | None, signed=False) -> str:
     if cents is None:
         return "—"
     sign = "-" if cents < 0 else "+" if signed and cents else ""
-    return f"{sign}${abs(cents)//100:,}.{abs(cents)%100:02}"
+    return f"{sign}${abs(cents) // 100:,}.{abs(cents) % 100:02}"
 
 
 def parse_usd(text: str) -> int:

@@ -1,4 +1,5 @@
 """One audited boundary for vision and note requests. No answer keys are loaded here."""
+
 import base64
 import hashlib
 import io
@@ -7,7 +8,6 @@ import os
 import time
 from collections import Counter
 from datetime import datetime, timezone
-from pathlib import Path
 from uuid import uuid4
 
 from PIL import Image
@@ -31,31 +31,53 @@ def fingerprint(value):
 
 def facts(row):
     inv, po, rc = row["current"], row["po"], row["receipt"]
-    return dict(invoice=inv["invoice_number"], po=po["po_id"], receipt=rc["receipt_id"],
-                ordered=po["quantity"], received=rc["quantity"], billed_quantity=inv["quantity"],
-                agreed_unit=usd(po["unit_cents"]), billed_unit=usd(inv["unit_cents"]),
-                expected=usd(row["expected"]), billed=usd(row["billed"]),
-                difference=usd(row["difference"], True), reasons=row["reasons"])
+    return dict(
+        invoice=inv["invoice_number"],
+        po=po["po_id"],
+        receipt=rc["receipt_id"],
+        ordered=po["quantity"],
+        received=rc["quantity"],
+        billed_quantity=inv["quantity"],
+        agreed_unit=usd(po["unit_cents"]),
+        billed_unit=usd(inv["unit_cents"]),
+        expected=usd(row["expected"]),
+        billed=usd(row["billed"]),
+        difference=usd(row["difference"], True),
+        reasons=row["reasons"],
+    )
 
 
 def fallback(row):
     if not row["verified"]:
-        return "Check the source records before relying on this amount. " + ", ".join(row["reasons"])
+        return "Check the source records before relying on this amount. " + ", ".join(
+            row["reasons"]
+        )
     f = facts(row)
-    return ("{invoice} bills {billed_quantity} at {billed_unit} for {billed}. "
+    return (
+        (
+            "{invoice} bills {billed_quantity} at {billed_unit} for {billed}. "
             "{po} specifies {ordered} at {agreed_unit} for {expected}. "
             "{receipt} confirms {received} received. Difference {difference}. "
-            "Please verify the following with the supplier. ").format(**f) + ", ".join(f["reasons"]) + "."
+            "Please verify the following with the supplier. "
+        ).format(**f)
+        + ", ".join(f["reasons"])
+        + "."
+    )
 
 
 def check_note(note: str, evidence: dict):
     import re
+
     tokens = r"[+-]?\$[\d,]+\.\d{2}|[A-Za-z]+[\w./-]*-\d+|\d+"
-    required = Counter(re.findall(tokens, " ".join(str(v) for k, v in evidence.items() if k != "reasons")))
+    required = Counter(
+        re.findall(tokens, " ".join(str(v) for k, v in evidence.items() if k != "reasons"))
+    )
     actual = Counter(re.findall(tokens, note))
     if actual != required or any(evidence[k] not in note for k in ("invoice", "po", "receipt")):
         raise ValueError("Draft numbers or references differ from evidence")
-    if len(note) > 800 or re.search(r"fraud|theft|dishonest|\bpay\b|payment|intentional|wrongdoing", note, re.I):
+    if len(note) > 800 or re.search(
+        r"fraud|theft|dishonest|\bpay\b|payment|intentional|wrongdoing", note, re.I
+    ):
         raise ValueError("Draft requires manual review")
     if not re.search(r"verify|confirm|check|review", note, re.I):
         raise ValueError("Draft lacks a review step")
@@ -64,7 +86,8 @@ def check_note(note: str, evidence: dict):
 def describe(exc):
     if isinstance(exc, ValidationError):
         return "Invalid model output — " + ", ".join(
-            f"{'.'.join(map(str, e['loc']))} {e['type']}" for e in exc.errors())
+            f"{'.'.join(map(str, e['loc']))} {e['type']}" for e in exc.errors()
+        )
     if isinstance(exc, (ValueError, FileNotFoundError, RuntimeError)):
         return str(exc)[:240]
     return type(exc).__name__ + " — check input, network or API configuration"
@@ -77,6 +100,7 @@ class Gateway:
 
     def request(self, kind, schema, prompt, content, meta):
         import openai
+
         if self.client is None:
             if not os.getenv("OPENAI_API_KEY"):
                 raise RuntimeError("OPENAI_API_KEY required for live processing")
@@ -84,22 +108,40 @@ class Gateway:
         for attempt in range(3):
             try:
                 result = self.client.responses.create(
-                    model=self.cfg.model, store=False, instructions=prompt,
+                    model=self.cfg.model,
+                    store=False,
+                    instructions=prompt,
                     input=[{"role": "user", "content": content}],
-                    text={"format": {"type": "json_schema", "name": kind,
-                                     "strict": True, "schema": schema}})
+                    text={
+                        "format": {
+                            "type": "json_schema",
+                            "name": kind,
+                            "strict": True,
+                            "schema": schema,
+                        }
+                    },
+                )
                 return result.model_dump(mode="json")
             except (openai.APIConnectionError, openai.APIStatusError) as exc:
                 status = getattr(exc, "status_code", None)
                 meta["attempt_errors"].append([type(exc).__name__, status])
                 if attempt == 2 or (status and status < 500 and status not in (408, 409, 429)):
-                    raise RuntimeError(f"OpenAI {type(exc).__name__} (HTTP {status or 'unavailable'})") from exc
-                time.sleep(2 ** attempt)
+                    raise RuntimeError(
+                        f"OpenAI {type(exc).__name__} (HTTP {status or 'unavailable'})"
+                    ) from exc
+                time.sleep(2**attempt)
 
     def execute(self, kind: str, doc: str, sha: str, *, image=None, evidence=None, force=False):
         cfg = self.cfg
-        meta = dict(mode=cfg.mode, model=cfg.model if cfg.mode != "simulation" else "simulation-v1",
-                    time=now(), source=cfg.mode, sha256=sha, attempt_errors=[], kind=kind)
+        meta = dict(
+            mode=cfg.mode,
+            model=cfg.model if cfg.mode != "simulation" else "simulation-v1",
+            time=now(),
+            source=cfg.mode,
+            sha256=sha,
+            attempt_errors=[],
+            kind=kind,
+        )
         try:
             cls = InvoiceExtraction if kind == "extraction" else Draft
             content = []
@@ -111,8 +153,13 @@ class Gateway:
                     img.load()
                 if digest(image) != sha:
                     raise ValueError("Source hash mismatch")
-                content = [dict(type="input_image", detail="high",
-                                image_url=f"data:{mime};base64," + base64.b64encode(image).decode())]
+                content = [
+                    dict(
+                        type="input_image",
+                        detail="high",
+                        image_url=f"data:{mime};base64," + base64.b64encode(image).decode(),
+                    )
+                ]
             else:
                 content = [dict(type="input_text", text=json.dumps(evidence, sort_keys=True))]
             if cfg.mode == "simulation":
@@ -125,8 +172,16 @@ class Gateway:
                 return cls.model_validate(meta["raw"]).model_dump(), meta
             prompt = (ROOT / f"prompts/{kind}.txt").read_text()
             schema = cls.model_json_schema()
-            config = dict(model=cfg.model, kind=kind, sha256=sha, prompt=digest(prompt.encode()),
-                          schema=fingerprint(schema), evidence=evidence, api="responses-v1", detail="high")
+            config = dict(
+                model=cfg.model,
+                kind=kind,
+                sha256=sha,
+                prompt=digest(prompt.encode()),
+                schema=fingerprint(schema),
+                evidence=evidence,
+                api="responses-v1",
+                detail="high",
+            )
             key = fingerprint(config)
             meta.update(key=key, config=config)
             path = cfg.cache / kind / f"{key}.json"
@@ -135,27 +190,43 @@ class Gateway:
                 if not path.is_file():
                     raise ValueError("No matching live response. Generate the live cache first.")
                 record = read(path)
-                if (record.get("origin") != "live" or record["config"] != config
-                        or record["checksum"] != fingerprint(record["response"])):
+                if (
+                    record.get("origin") != "live"
+                    or record["config"] != config
+                    or record["checksum"] != fingerprint(record["response"])
+                ):
                     raise ValueError("Replay provenance or checksum mismatch")
-                meta.update(source="replay" if cfg.mode == "replay" else "live cache",
-                            captured=record["time"])
+                meta.update(
+                    source="replay" if cfg.mode == "replay" else "live cache",
+                    captured=record["time"],
+                )
                 raw = record["response"]
             else:
                 raw = self.request(kind, schema, prompt, content, meta)
             meta["raw"] = raw
             if raw["status"] != "completed":
                 raise ValueError("Model response incomplete")
-            parts = [part["text"] for message in raw["output"] if message["type"] == "message"
-                     for part in message["content"] if part["type"] == "output_text"]
+            parts = [
+                part["text"]
+                for message in raw["output"]
+                if message["type"] == "message"
+                for part in message["content"]
+                if part["type"] == "output_text"
+            ]
             if len(parts) != 1:
                 raise ValueError("Model refused or returned no single answer")
             value = cls.model_validate_json(parts[0]).model_dump()
             if evidence is not None:
                 check_note(value["note"], evidence)
             if not cached:
-                record = dict(origin="live", config=config, time=meta["time"], response=raw,
-                              checksum=fingerprint(raw), validated=value)
+                record = dict(
+                    origin="live",
+                    config=config,
+                    time=meta["time"],
+                    response=raw,
+                    checksum=fingerprint(raw),
+                    validated=value,
+                )
                 path.parent.mkdir(parents=True, exist_ok=True)
                 if path.exists():
                     archive = path.parent / "history"

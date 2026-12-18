@@ -1,0 +1,49 @@
+#MainMenu,footer,[data-testid="stDecoration"]{display:none}
+header[data-testid=stHeader]{background:transparent;height:2rem}
+.stMainBlockContainer{padding:2.4rem 3.1rem 4rem;max-width:1600px}
+[data-testid=stSidebar]{background:#102442;min-width:245px!important;max-width:245px!important}
+[data-testid=stSidebarUserContent]{padding:1.5rem 1.05rem}
+[data-testid=stSidebar] [data-testid=stSidebarHeader]{height:1rem}
+[data-testid=stSidebar] [data-testid=stSidebarCollapseButton] button{color:#ccdaed}
+.brand:before{content:"";display:block;width:29px;height:34px;border-radius:6px;background:linear-gradient(white,white) 6px 9px/17px 2px no-repeat,linear-gradient(white,white) 6px 15px/17px 2px no-repeat,linear-gradient(white,white) 6px 21px/10px 2px no-repeat,#3474ed}.brand{display:flex;align-items:center;gap:9px;margin:6px 0 38px;color:white;font-weight:680;font-size:16px;white-space:nowrap;letter-spacing:-.3px}
+.brand small{display:block;font-size:12px;font-weight:400;color:#a6bad7;letter-spacing:.1px}
+.label,.kicker{font-size:11px;letter-spacing:1.5px;font-weight:700;text-transform:uppercase;color:#476385}
+.label{color:#9ab3d4;margin:0 10px 8px}
+[data-testid=stSidebar] .stButton button{border:0;border-radius:8px;justify-content:flex-start;padding:12px 14px;min-height:44px;background:transparent;color:#dbe6f7}
+[data-testid=stSidebar] .stButton button p{font-size:14px;font-weight:550}
+[data-testid=stSidebar] .stButton button:hover{background:#223e63;color:white}
+[data-testid=stSidebar] .stButton button[kind=primary]{background:#255ec5;color:white;box-shadow:0 4px 12px #00163440}
+[data-testid=stSidebar] [data-testid=stVerticalBlock]{gap:6px}
+.mode{margin:36px 4px 8px;border-top:1px solid #314665;padding:23px 6px 8px;color:#f1f5fc;font-size:14px}
+.mode small{display:block;color:#b1c4dd;margin-top:9px;font-size:13px;line-height:1.55}
+.dot{display:inline-block;width:8px;height:8px;border-radius:8px;margin-right:8px;background:#ffbd5a}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.title{font-weight:700;color:#102442;font-size:clamp(24px,2.35vw,35px);letter-spacing:-1.1px;line-height:1.25;margin:6px 0}
+.sub,.hint{color:#576b86;font-size:14px;line-height:1.5}
+.hint{font-size:13px}
+.pill{display:inline-flex;align-items:center;white-space:nowrap;padding:5px 11px;border-radius:20px;font-size:12px;font-weight:650}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.tile,[data-testid=stVerticalBlockBorderWrapper],div[data-testid=stVerticalBlock][class*=st-key-panel]{background:white;border:1px solid #dfe5ef;border-radius:13px;box-shadow:0 2px 4px #17344f04}
+.tile{padding:16px 18px}
+.tile strong{display:block;font-size:29px;letter-spacing:-1px;line-height:1.25;margin-top:6px}
+.tile .hint{font-weight:550}
+.financial{background:#fff;border:1px solid #dfe5ef;border-radius:13px;display:grid;grid-template-columns:1.3fr repeat(4,1fr);overflow:hidden}
+.amount{padding:20px;border-right:1px solid #e5ebf2}
+.amount:last-child{border:0}
+.amount b{display:block;margin-top:4px;font-size:22px;letter-spacing:-.6px}
+.amount:first-child{background:#eaf1ff;color:#184fab}
+.amount:first-child .hint{color:#184fab;font-weight:600}
+.section{font-size:17px;font-weight:670;color:#162944;letter-spacing:-.3px}
+.insight{padding:15px 18px;border-radius:9px;background:#eaf1fc;color:#24466d;font-size:14px;line-height:1.55;border-left:3px solid #356ed4}
+.insight b{margin-right:10px;color:#163e81}
+div[data-testid=stVerticalBlock][class*=st-key-panel]{padding:20px 22px;gap:12px}
+[data-testid=stForm]{background:white;border-color:#dfe5ef}
+[data-baseweb=select]>div,[data-baseweb=input]{background:white;border-color:#dce4ee}
+.stButton button,.stDownloadButton button{border-radius:8px}
+[data-testid=stTable] td,[data-testid=stTable] th{font-size:14px;padding:10px}
+[data-testid=stTable] th{color:#59708d;background:#edf2f8}
+.reason{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;margin:13px 0 6px}
+.track{background:#edf2f9;border-radius:4px;height:7px}
+.track div{background:#497ad1;height:7px;border-radius:4px}
+@media(max-width:1150px){.stMainBlockContainer{padding:2.5rem 1.6rem}.tile,.amount{padding:12px}.tiles{grid-template-columns:repeat(3,1fr)}.amount b{font-size:18px}}
+@media(max-width:800px){.financial,.tiles{grid-template-columns:repeat(2,1fr)}.hero{flex-wrap:wrap}.stMainBlockContainer{padding:3rem 1rem}}

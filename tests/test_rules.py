@@ -43,11 +43,17 @@ def test_quantity_exceptions(pipe):
     assert short["reasons"] == ["Received quantity mismatch"]
 
 
-@pytest.mark.parametrize("table,change,reason", [
-    ("receipts", "remove", "Missing receipt"), ("receipts", "repeat", "Ambiguous receipt"),
-    ("purchase_orders", "repeat", "Ambiguous purchase order"),
-    ("receipts", "sku", "Receipt SKU conflict"), ("purchase_orders", "sku", "Invoice SKU conflict"),
-    ("purchase_orders", "supplier_id", "No matching purchase order")])
+@pytest.mark.parametrize(
+    "table,change,reason",
+    [
+        ("receipts", "remove", "Missing receipt"),
+        ("receipts", "repeat", "Ambiguous receipt"),
+        ("purchase_orders", "repeat", "Ambiguous purchase order"),
+        ("receipts", "sku", "Receipt SKU conflict"),
+        ("purchase_orders", "sku", "Invoice SKU conflict"),
+        ("purchase_orders", "supplier_id", "No matching purchase order"),
+    ],
+)
 def test_conflicts(pipe, table, change, reason):
     records = pipe.records[table]
     if change == "remove":
@@ -72,7 +78,11 @@ def test_arithmetic_conflict(pipe):
 def test_signed_and_precise(pipe):
     s = summarize(pipe.store.rows())
     assert (s["billed"], s["expected"], s["positive"], s["verified"]) == (51650, 48400, 3250, 5)
-    pipe.action("clean", "Correction", dict(pipe.store.get("clean")["current"], unit_cents=1999, total_cents=9995))
+    pipe.action(
+        "clean",
+        "Correction",
+        dict(pipe.store.get("clean")["current"], unit_cents=1999, total_cents=9995),
+    )
     s = summarize(pipe.store.rows())
     assert (s["negative"], s["positive"], s["net"]) == (-5, 3250, 3245)
     assert usd(-5) == "-$0.05" and parse_usd("19.99") == 1999

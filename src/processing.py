@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from .config import DATA, ROOT, Settings, read
 from .database import Store
 from .model import Gateway, describe, digest, facts, fallback, fingerprint, now
@@ -9,6 +7,7 @@ from .schemas import InvoiceExtraction
 
 class Pipeline:
     """One fixed document manifest per workspace. Modes have separate databases."""
+
     def __init__(self, settings: Settings, db_path=None, gateway=None):
         self.cfg = settings
         self.store = Store(db_path or settings.db)
@@ -33,24 +32,40 @@ class Pipeline:
                 image = path.read_bytes()
                 sha = digest(image)
                 if old and old["original"] and old["sha"] != sha:
-                    raise ValueError("Changed image. Assign a new source ID to preserve original evidence.")
+                    raise ValueError(
+                        "Changed image. Assign a new source ID to preserve original evidence."
+                    )
                 fields, meta = self.gateway.execute("extraction", doc, sha, image=image)
             except Exception as exc:
                 fields = None
-                meta = dict(source=self.cfg.mode, time=now(), model=self.cfg.model, error=describe(exc))
+                meta = dict(
+                    source=self.cfg.mode, time=now(), model=self.cfg.model, error=describe(exc)
+                )
             # An original and all edits survive reprocessing. Failed refreshes are visible.
             if old and old["original"]:
                 row = old
                 row["refresh_error"] = meta.get("error")
                 image = None
                 if fields and fields != row["original"]:
-                    row["refresh_error"] = "New reading differs. Original retained. Compare the audit event."
+                    row["refresh_error"] = (
+                        "New reading differs. Original retained. Compare the audit event."
+                    )
                     meta["new_reading"] = fields
             else:
-                row = dict(id=doc, filename=path.name, position=index, sha=digest(image),
-                           original=fields, current=fields, review="Open", draft=None,
-                           error=meta.get("error"), refresh_error=None, mode=self.cfg.mode,
-                           extraction={k: v for k, v in meta.items() if k != "raw"})
+                row = dict(
+                    id=doc,
+                    filename=path.name,
+                    position=index,
+                    sha=digest(image),
+                    original=fields,
+                    current=fields,
+                    review="Open",
+                    draft=None,
+                    error=meta.get("error"),
+                    refresh_error=None,
+                    mode=self.cfg.mode,
+                    extraction={k: v for k, v in meta.items() if k != "raw"},
+                )
             pending.append((row, "Extraction failed" if not fields else "Extracted", meta, image))
         with self.store.db:
             self.store.references(self.records)
@@ -79,11 +94,15 @@ class Pipeline:
         meta = dict(source=row["mode"], time=now())
         generated = None
         if row["verified"] and self.cfg.mode != "simulation":
-            generated, meta = self.gateway.execute("discrepancy", row["id"], row["sha"],
-                                                   evidence=facts(row), force=force)
-        row["draft"] = dict(text=generated["note"] if generated else fallback(row),
-                            source=meta["source"] if generated else "Deterministic fallback",
-                            error=meta.get("error"), time=meta["time"])
+            generated, meta = self.gateway.execute(
+                "discrepancy", row["id"], row["sha"], evidence=facts(row), force=force
+            )
+        row["draft"] = dict(
+            text=generated["note"] if generated else fallback(row),
+            source=meta["source"] if generated else "Deterministic fallback",
+            error=meta.get("error"),
+            time=meta["time"],
+        )
         self.store.save(row, "Draft generated" if generated else "Local draft", meta)
 
     def action(self, doc, action, values=None):
