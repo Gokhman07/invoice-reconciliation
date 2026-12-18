@@ -6,6 +6,18 @@ A local accounts-payable workbench for Alternative B. It helps a reviewer answer
 
 [Gemini results](EVALUATION_REPLAY.md) · [Simulation and correction](EVALUATION.md) · [Walkthrough](WALKTHROUGH.md) · [AI usage](LLM_USAGE.md) · [Submission checklist](SUBMISSION_CHECKLIST.md)
 
+## Dashboard Overview
+
+Two of the six verified invoices account for $32.50 in potential overcharges.
+
+![Reconciliation dashboard showing invoice statuses, expected and billed amounts, and discrepancy reasons](docs/screenshots/dashboard-overview.png)
+
+## Invoice Details
+
+INV-2 exceeds the agreed total by $20.00. Receipt RC-2 confirms all five units arrived, so the difference comes from the unit price.
+
+![INV-2 beside its extracted fields, with the billed unit price of $24 compared against $20 on PO-2 and a draft discrepancy note](docs/screenshots/invoice-details.png)
+
 ## Run locally
 
 Use Python 3.11 or newer. Tested on macOS with Python 3.11.9. Run from the repository root. Copy the example only on first setup to preserve any local settings.
@@ -78,26 +90,15 @@ The [shared recordings](data/replay/README.md) omit provider response IDs and op
 3. **Invoice details** places the source beside editable fields. Inspect the original extraction and matched records. Correct only transcription mistakes. In simulation open `correction.png`, enter `PO-5` and choose **Save & Recalculate**, then **Mark as Reviewed**. Reopen the app to confirm persistence. **Reset to Original Extraction** restores the missed identifier.
 4. **Audit history** shows UTC events, the source of readings and drafts, attempts, review actions and snapshots. A changed result reopens review and invalidates the previous draft. Marking reviewed changes only human state.
 
-## Design
+## System Architecture
 
-```mermaid
-flowchart LR
-  I[PNG or JPEG] --> P[Pillow and SHA-256]
-  P --> G{Mode}
-  G -->|Live| V[Gemini or OpenAI vision]
-  G -->|Replay| C[Validated capture]
-  G -->|Simulation| S[Labeled fixture]
-  V --> X[Pydantic v2]
-  C --> X
-  S --> X
-  X --> R[Python matching and integer arithmetic]
-  T[Purchase orders and receipts] --> R
-  R --> D[(SQLite)]
-  R --> N[Verified facts to draft or fallback]
-  N --> D
-  D --> U[Streamlit, Pandas and Plotly]
-  U -->|Reviewer edits| X
-```
+A vision model reads the invoice. Python matches the purchase order and receipt, compares quantities, and calculates the difference in integer cents. For verified discrepancies, a second model request drafts a note for the reviewer. The default demo replays saved responses for both model steps.
+
+![Invoice processing from image extraction through validation, matching, reconciliation and human review. Manual corrections return to validation.](docs/system-architecture.svg)
+
+Duplicate and unresolved invoices stay visible in the review queue and are excluded from verified totals. Correcting a field reruns validation and reconciliation without sending the image to the model again.
+
+### Project layout
 
 | Location | Responsibility |
 |---|---|

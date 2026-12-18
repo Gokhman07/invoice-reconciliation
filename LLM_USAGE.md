@@ -4,7 +4,7 @@ OpenAI Codex wrote the Python modules, Streamlit interface, prompts, scripts, fi
 
 ## Representative task
 
-> Never use structured ground-truth invoice records as a substitute for AI image extraction.
+> Extract invoice data directly from the images using a vision model. Use the structured reference data only to verify extraction accuracy.
 
 The development workflow separated the renderer and reference scorer from the runtime. In live mode Pillow checks the source format, then the SDK sends the image. The prompt says “Never infer an ID from another field.” Python validates the seven fields and matches references. A separate request asks the model to “Use every supplied numeric field exactly once, including repeated quantities and prices.” This makes it possible to reject a draft with a different reference, amount or count. The check cannot verify every semantic relationship. Every draft needs review.
 
