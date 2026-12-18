@@ -10,7 +10,7 @@ st.set_page_config(
 )
 st.session_state.setdefault("page", "Overview")
 config = Settings.load()
-sidebar(config)
+sidebar()
 pipe = Pipeline(config)
 try:
     if message := st.session_state.pop("flash", None):

@@ -14,8 +14,6 @@ header[data-testid=stHeader]{background:transparent;height:2rem}
 [data-testid=stSidebar] .stButton button:hover{background:#223e63;color:white}
 [data-testid=stSidebar] .stButton button[kind=primary]{background:#255ec5;color:white;box-shadow:0 4px 12px #00163440}
 [data-testid=stSidebar] [data-testid=stVerticalBlock]{gap:6px}
-.mode{margin:36px 4px 8px;border-top:1px solid #314665;padding:23px 6px 8px;color:#f1f5fc;font-size:14px}
-.mode small{display:block;color:#b1c4dd;margin-top:9px;font-size:13px;line-height:1.55}
 .dot{display:inline-block;width:8px;height:8px;border-radius:8px;margin-right:8px;background:#ffbd5a}
 .hero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
 .title{font-weight:700;color:#102442;font-size:clamp(24px,2.35vw,35px);letter-spacing:-1.1px;line-height:1.25;margin:6px 0}

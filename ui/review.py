@@ -260,6 +260,13 @@ def audit(pipe, rows):
     heading(
         "Processing & audit history", "Newest first · All timestamps in UTC", pipe.cfg.mode.title()
     )
+    description = {
+        "live": "Model requests may incur charges. Matching responses are reused.",
+        "replay": "Saved model responses. No network calls.",
+        "simulation": "Fictional readings and local drafts. No AI calls.",
+    }[pipe.cfg.mode]
+    model = "" if pipe.cfg.mode == "simulation" else f"{pipe.cfg.model} · "
+    st.caption(f"{model}{description} · Local SQLite · USD")
     doc = st.selectbox("Document", ["All"] + [r["id"] for r in rows])
     events = pipe.store.events(None if doc == "All" else doc)
     lines = []

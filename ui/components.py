@@ -21,8 +21,7 @@ def go(page, doc=None):
     st.rerun()
 
 
-def sidebar(config):
-    mode = config.mode
+def sidebar():
     st.html((ROOT / "ui/styles.css").read_text().join(("<style>", "</style>")))
     with st.sidebar:
         st.html("""<div class="brand">
@@ -36,21 +35,13 @@ def sidebar(config):
                 type="primary" if st.session_state.page == name else "secondary",
             ):
                 go(name)
-        help_text = {
-            "live": "Model requests may incur charges. Matching responses are reused.",
-            "replay": "Saved model responses. No network calls.",
-            "simulation": "Fictional readings and local drafts. No AI calls.",
-        }
-        if mode != "simulation":
-            help_text[mode] = escape(config.model) + " · " + help_text[mode]
-        st.html(
-            f'<div class="mode"><i class="dot"></i><b>{mode.title()} mode</b>'
-            f"<small>{help_text[mode]}</small><small>Local SQLite · USD</small></div>"
-        )
+
+
+MODE_COLORS = {"Live": "#087252", "Replay": "#28599C", "Simulation": "#9C5505"}
 
 
 def badge(status):
-    color = COLORS.get(status, "#28599C")
+    color = COLORS.get(status, MODE_COLORS.get(status, "#28599C"))
     return (
         f'<span class="pill" style="background:{color}14;color:{color}">'
         f'<i class="dot" style="background:{color}"></i>{escape(status)}</span>'
