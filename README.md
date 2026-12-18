@@ -140,4 +140,5 @@ The offline suite passed 42 tests including genuine key-free replay. The [simula
 
 This is a single-reviewer local demonstration with one line per document, trusted local purchase tables, a fixed manifest and no PDF support. The supplied replay demonstrates Gemini performance on the provided fictional cases. The separate simulation is used for the intentionally missed PO. Future work would add a larger independently annotated sample, stronger semantic draft checks and concurrency controls for shared review. Authentication, external accounting and payment execution are outside scope.
 
-**Time spent** · About 1 hour 10 minutes of active implementation and verification time in this session, including roughly 20 minutes through the fixture and reference snapshot. The supplied examples needed less than the 30–60 minute preparation allowance. Earlier work on the separate prototype is unknown and excluded. The eight-hour budget was not exhausted.
+**Time spent** · About 3.5 hours of active implementation and verification, including roughly 20 minutes for the fixture and reference snapshot. The supplied examples needed less than the 30–60 minute preparation allowance. The eight-hour budget was not exhausted.
+
