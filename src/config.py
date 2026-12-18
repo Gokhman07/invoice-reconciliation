@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 from dataclasses import dataclass
@@ -27,7 +28,13 @@ class Settings:
 
     @property
     def db(self):
-        return DATA / f"{self.mode}.sqlite3"
+        if self.mode == "simulation":
+            return DATA / "simulation.sqlite3"
+        # A different model or prompt must never open another configuration's review state.
+        identity = hashlib.sha256(self.model.encode())
+        for name in ("extraction", "discrepancy"):
+            identity.update((ROOT / f"prompts/{name}.txt").read_bytes())
+        return DATA / f"{self.mode}-{identity.hexdigest()[:16]}.sqlite3"
 
     @classmethod
     def load(cls, mode=None):

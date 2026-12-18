@@ -71,17 +71,20 @@ class Pipeline:
             self.store.references(self.records)
             for args in pending:
                 self.store.save(*args)
-            self.recalculate()
+            self.recalculate(refresh_notes=not failed_only)
         if progress:
             progress(len(self.paths), len(self.paths), "Complete")
         return self.store.rows()
 
-    def recalculate(self):
+    def recalculate(self, refresh_notes=False):
         seen = {}
         for row in self.store.rows():
             result = reconcile(row["id"], row["current"], self.records, seen)
             signature = fingerprint([row["current"], result])
             if row.get("signature") == signature:
+                draft = row["draft"]
+                if refresh_notes and draft and (draft["error"] or self.cfg.mode == "replay"):
+                    self.write_note(row)
                 continue
             row.update(result, signature=signature, review="Open", draft=None)
             self.store.save(row, "Reconciled records")

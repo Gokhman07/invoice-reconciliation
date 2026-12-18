@@ -150,3 +150,31 @@ def test_empty_replay_never_simulates(tmp_path):
     p = Pipeline(Settings("replay", "mock", tmp_path), tmp_path / "empty.db")
     assert all(r["status"] == "Processing Failed" and not r["current"] for r in p.batch())
     p.store.close()
+
+
+def test_simulation_is_bound_to_source(pipe):
+    changed = pipe.store.image("clean") + b"changed"
+    value, meta = pipe.gateway.execute("extraction", "clean", digest(changed), image=changed)
+    assert value is None and "No simulation" in meta["error"]
+
+
+def test_modes_and_models_do_not_share_review_state(tmp_path):
+    assert (
+        len(
+            {
+                Settings(mode, model, tmp_path).db
+                for mode in ["live", "replay"]
+                for model in ["a", "b"]
+            }
+        )
+        == 4
+    )
+
+
+def test_missing_live_key(tmp_path, monkeypatch, pipe):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    g = Gateway(Settings("live", "test", tmp_path))
+    image = pipe.store.image("clean")
+    value, meta = g.execute("extraction", "clean", digest(image), image=image)
+    assert value is None and "OPENAI_API_KEY" in meta["error"]
+    assert not list(tmp_path.glob("extraction/*.json"))
